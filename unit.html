@@ -68,13 +68,44 @@
     .section-title { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
     .badge { font-size: 15px; color: #2ecc71; font-weight: bold; float: right; background: #0a0a0a; padding: 6px 12px; border-radius: 4px; border: 1px solid #333; }
     
-    /* MULTI-RADIO BADGE DISPLAY */
+    /* MULTI-RADIO & ALARM BADGE DISPLAY */
     .radio-box { background: #16a085; color: #fff; padding: 6px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; margin: 4px 6px 4px 0; display: inline-block; border: 1px solid #1abc9c; }
     .box-badge { background: #8e44ad; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; }
+    .alarm-badge { background: #d35400; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; border: 1px solid #e67e22; }
 
+    /* LEAFLET UNIT BUBBLE & STACKED MARKER CSS */
     .unit-bubble-icon-container { background: transparent !important; border: none !important; }
     .unit-bubble-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
     .unit-bubble-box { display: flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 16px; font-weight: bold; font-size: 12px; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.7); white-space: nowrap; text-align: center; }
+
+    .unit-stack-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transform: translateY(-50%);
+    }
+    .unit-stack-wrapper .unit-bubble-box {
+      padding: 3px 9px;
+      font-size: 11px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .unit-stack-more-badge {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      border: 1.5px solid #f1c40f;
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .unit-stack-more-badge:hover {
+      background-color: #34495e;
+      color: #fff;
+    }
 
     .log-box { background: #0a0a0a; border: 1px solid #333; height: 220px; overflow-y: auto; padding: 12px; font-family: monospace; font-size: 13px; margin-top: 10px; -webkit-overflow-scrolling: touch; }
     .log-entry { margin-bottom: 6px; border-bottom: 1px solid #222; padding-bottom: 4px; }
@@ -318,16 +349,13 @@
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(650, now);
           osc.frequency.setValueAtTime(850, now + 0.25);
           osc.frequency.setValueAtTime(650, now + 0.50);
           osc.frequency.setValueAtTime(850, now + 0.75);
-
           gain.gain.setValueAtTime(0.3, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
@@ -345,7 +373,6 @@
             osc.frequency.setValueAtTime(1100, now + delay);
             gain.gain.setValueAtTime(0.25, now + delay);
             gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.08);
-
             osc.connect(gain);
             gain.connect(this.ctx.destination);
             osc.start(now + delay);
@@ -359,14 +386,11 @@
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(523.25, now);
           osc.frequency.setValueAtTime(659.25, now + 0.15);
-
           gain.gain.setValueAtTime(0.3, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
@@ -387,7 +411,6 @@
     function uploadAudioFile(soundKey, inputEl) {
       const file = inputEl.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         CADAudio.setCustomSound(soundKey, e.target.result);
@@ -434,6 +457,7 @@
     let loadedStationsMap = {};
     let loadedBoxAreas = {};
     let loadedTraits = [];
+    let expandedUnitStacks = new Set();
     
     let defaultMapLat = null;
     let defaultMapLng = null;
@@ -472,7 +496,6 @@
       }).filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]));
     }
 
-    // Shoelace formula to calculate approximate surface polygon area
     function getPolygonArea(coords) {
       if (!coords || coords.length < 3) return 0;
       let area = 0;
@@ -482,48 +505,6 @@
         area += (xj + xi) * (yj - yi);
       }
       return Math.abs(area / 2);
-    }
-
-    function isPointInPolygon(point, vs) {
-      const x = point[0], y = point[1];
-      let inside = false;
-      for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
-        const xi = vs[i][0], yi = vs[i][1];
-        const xj = vs[j][0], yj = vs[j][1];
-        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
-        if (intersect) inside = !inside;
-      }
-      return inside;
-    }
-
-    // Priority + Area-Weighted Box Area Determination
-    function calculateBoxAreaForCoords(lat, lng) {
-      if (!lat || !lng) return "Out of Area";
-      const pt = [parseFloat(lat), parseFloat(lng)];
-
-      const sortedBoxes = Object.keys(loadedBoxAreas).map(k => {
-        const box = loadedBoxAreas[k];
-        const coords = getNormalizedCoords(box.coordinates);
-        return {
-          id: k,
-          name: box.name,
-          coords: coords,
-          priority: parseInt(box.priority) || 0,
-          area: getPolygonArea(coords)
-        };
-      }).sort((a, b) => {
-        if (b.priority !== a.priority) return b.priority - a.priority;
-        return a.area - b.area;
-      });
-
-      for (let box of sortedBoxes) {
-        if (box.coords.length >= 3) {
-          if (isPointInPolygon(pt, box.coords)) {
-            return box.name;
-          }
-        }
-      }
-      return "Out of Area";
     }
 
     // --- REALTIME LISTEN FOR DEFAULT MAP VIEW ---
@@ -575,6 +556,19 @@
         iconSize: [60, 26],
         iconAnchor: [30, 13]
       });
+    }
+
+    function toggleUnitStackExpand(stackKey, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      if (expandedUnitStacks.has(stackKey)) {
+        expandedUnitStacks.delete(stackKey);
+      } else {
+        expandedUnitStacks.add(stackKey);
+      }
+      refreshMapLayers();
     }
 
     function formatAssignedShortIds(assignedUnitsArray) {
@@ -899,6 +893,11 @@
         "Box Areas / Districts": boxAreasLayer
       }, { collapsed: false }).addTo(map);
 
+      map.on('zoomend', () => {
+        expandedUnitStacks.clear();
+        refreshMapLayers();
+      });
+
       refreshMapLayers();
     }
 
@@ -911,6 +910,7 @@
         if (inc.lat && inc.lng) {
           const isPending = inc.status === 'PENDING' || (!inc.assignedUnits || inc.assignedUnits.length === 0);
           const boxTag = inc.boxArea ? ` [${inc.boxArea}]` : '';
+          const alarmTag = inc.alarmTitle ? ` [${inc.alarmTitle}]` : '';
           
           let radioInfo = '';
           const radios = Array.isArray(inc.radioChannels) ? inc.radioChannels : Object.values(inc.radioChannels || {});
@@ -919,9 +919,8 @@
           }
 
           const markerIcon = isPending ? yellowPendingIcon : redActiveIcon;
-
           const marker = L.marker([inc.lat, inc.lng], { icon: markerIcon })
-            .bindPopup(`<b>${inc.type} [${isPending ? 'PENDING' : 'ACTIVE'}]</b><br>${inc.address}${boxTag}${radioInfo}<br>Assigned: ${formatAssignedShortIds(inc.assignedUnits)}`);
+            .bindPopup(`<b>${inc.type}${alarmTag} [${isPending ? 'PENDING' : 'ACTIVE'}]</b><br>${inc.address}${boxTag}${radioInfo}<br>Assigned: ${formatAssignedShortIds(inc.assignedUnits)}`);
           incidentMarkersLayer.addLayer(marker);
         }
       });
@@ -937,24 +936,121 @@
         }
       });
 
+      // --- ZOOM-DEPENDENT UNIT STACKING ---
       unitAvlMarkersLayer.clearLayers();
+      const visibleUnits = [];
+
       Object.keys(loadedAllUnitsMap).forEach(uId => {
         const unit = loadedAllUnitsMap[uId];
         if (unit.location && unit.location.lat && unit.location.lng) {
-          const statusVal = unit.status || 'AVAILABLE';
+          const lat = parseFloat(unit.location.lat);
+          const lng = parseFloat(unit.location.lng);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            const pt = map.latLngToContainerPoint([lat, lng]);
+            visibleUnits.push({
+              id: uId,
+              unit: unit,
+              lat: lat,
+              lng: lng,
+              px: pt.x,
+              py: pt.y
+            });
+          }
+        }
+      });
+
+      visibleUnits.sort((a, b) => {
+        const labelA = a.unit.shortId || a.id;
+        const labelB = b.unit.shortId || b.id;
+        return labelA.localeCompare(labelB, undefined, { numeric: true });
+      });
+
+      const stacks = [];
+      const visited = new Set();
+
+      for (let i = 0; i < visibleUnits.length; i++) {
+        if (visited.has(i)) continue;
+        const anchor = visibleUnits[i];
+        const group = [anchor];
+        visited.add(i);
+
+        for (let j = i + 1; j < visibleUnits.length; j++) {
+          if (visited.has(j)) continue;
+          const candidate = visibleUnits[j];
+          const dx = Math.abs(anchor.px - candidate.px);
+          const dy = Math.abs(anchor.py - candidate.py);
+
+          if (dx <= 48 && dy <= 26) {
+            group.push(candidate);
+            visited.add(j);
+          }
+        }
+        stacks.push(group);
+      }
+
+      stacks.forEach(group => {
+        if (group.length === 1) {
+          const item = group[0];
+          const statusVal = item.unit.status || 'AVAILABLE';
           const statusText = statusVal.replace(/_/g, ' ');
-          const shortDisplay = unit.shortId || uId;
+          const shortDisplay = item.unit.shortId || item.id;
           const bubbleIcon = createUnitBubbleIcon(shortDisplay, statusVal);
 
-          const marker = L.marker([unit.location.lat, unit.location.lng], { icon: bubbleIcon })
-            .bindPopup(`<b>Unit: ${uId} (${shortDisplay})</b><br>Status: ${statusText}<br>Location Type: ${unit.location.type || 'AVL GPS'}`);
+          const marker = L.marker([item.lat, item.lng], { icon: bubbleIcon })
+            .bindPopup(`<b>Unit: ${item.id} (${shortDisplay})</b><br>Status: ${statusText}<br>Location Type: ${item.unit.location.type || 'AVL GPS'}`);
+          unitAvlMarkersLayer.addLayer(marker);
+        } else {
+          const stackKey = group.map(g => g.id).join('|');
+          const isCollapsible = group.length >= 4;
+          const isExpanded = expandedUnitStacks.has(stackKey);
+          const itemsToRender = (isCollapsible && !isExpanded) ? group.slice(0, 2) : group;
+
+          let stackHtml = itemsToRender.map(item => {
+            const statusVal = item.unit.status || 'AVAILABLE';
+            const shortDisplay = item.unit.shortId || item.id;
+            const bg = getUnitStatusColor(statusVal);
+            const textColor = (statusVal === 'TRANSPORTING' || statusVal === 'ARRIVED') ? '#000' : '#fff';
+            return `<div class="unit-bubble-box" style="background-color:${bg}; color:${textColor};">${shortDisplay}</div>`;
+          }).join('');
+
+          if (isCollapsible && !isExpanded) {
+            const hiddenCount = group.length - 2;
+            stackHtml += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${stackKey.replace(/'/g, "\\'")}', event)">+${hiddenCount} more</div>`;
+          } else if (isCollapsible && isExpanded) {
+            stackHtml += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${stackKey.replace(/'/g, "\\'")}', event)">▲ Collapse</div>`;
+          }
+
+          const renderedRows = itemsToRender.length + (isCollapsible ? 1 : 0);
+          const stackHeight = renderedRows * 26;
+
+          const stackIcon = L.divIcon({
+            className: 'unit-bubble-icon-container',
+            html: `<div class="unit-stack-wrapper">${stackHtml}</div>`,
+            iconSize: [72, stackHeight],
+            iconAnchor: [36, 13]
+          });
+
+          const popupHtml = group.map(item => {
+            const statusVal = item.unit.status || 'AVAILABLE';
+            const statusText = statusVal.replace(/_/g, ' ');
+            const shortDisplay = item.unit.shortId || item.id;
+            return `<div style="border-bottom:1px solid #444; padding:4px 0;">
+              <b>${item.id} (${shortDisplay})</b><br>
+              <span style="font-size:12px;">Status: ${statusText}</span>
+            </div>`;
+          }).join('');
+
+          const marker = L.marker([group[0].lat, group[0].lng], {
+            icon: stackIcon,
+            zIndexOffset: isExpanded ? 1000 : 500
+          }).bindPopup(`<div style="min-width:160px;"><b>Stacked Units (${group.length})</b>${popupHtml}</div>`);
+
           unitAvlMarkersLayer.addLayer(marker);
         }
       });
 
+      // --- BOX AREAS (SORTED BY PRIORITY & SIZE) ---
       boxAreasLayer.clearLayers();
-
-      // Sort so larger zones are drawn first (bottom), smaller/higher priority on top
       const sortedRenderKeys = Object.keys(loadedBoxAreas).sort((a, b) => {
         const boxA = loadedBoxAreas[a];
         const boxB = loadedBoxAreas[b];
@@ -973,10 +1069,7 @@
         if (coords.length >= 3) {
           const polygonColor = box.color || '#8e44ad';
           const polygon = L.polygon(coords, {
-            color: polygonColor,
-            fillColor: polygonColor,
-            weight: 2,
-            fillOpacity: 0.18
+            color: polygonColor, fillColor: polygonColor, weight: 2, fillOpacity: 0.18
           }).bindPopup(`<b>Response Zone: ${box.name}</b><br><small style="color:${polygonColor};">Priority: ${box.priority || 0}</small>`);
           boxAreasLayer.addLayer(polygon);
         }
@@ -1080,6 +1173,7 @@
         const isAssignedToMe = activeUnit && assignedUnits.includes(activeUnit);
         const isPending = inc.status === 'PENDING' || assignedUnits.length === 0;
         const boxBadge = inc.boxArea ? `<span class="box-badge">${inc.boxArea}</span>` : '';
+        const alarmBadge = inc.alarmTitle ? `<span class="alarm-badge">${inc.alarmTitle}</span>` : '';
 
         if (isAssignedToMe) {
           myAssignedCall = inc;
@@ -1101,7 +1195,7 @@
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin: 0; color: ${isAssignedToMe ? '#e74c3c' : (isPending ? '#f1c40f' : '#fff')}; font-size: 16px;">
-              ${inc.type} ${isAssignedToMe ? '(YOUR ASSIGNED CALL)' : (isPending ? '[PENDING]' : '')} ${boxBadge}
+              ${inc.type} ${alarmBadge} ${isAssignedToMe ? '(YOUR ASSIGNED CALL)' : (isPending ? '[PENDING]' : '')} ${boxBadge}
             </h3>
             <div>
               ${selfDispatchBtn}
@@ -1135,11 +1229,12 @@
         }
 
         const myBoxTag = myAssignedCall.boxArea ? ` <span class="box-badge">${myAssignedCall.boxArea}</span>` : '';
+        const myAlarmTag = myAssignedCall.alarmTitle ? ` <span class="alarm-badge">${myAssignedCall.alarmTitle}</span>` : '';
 
         assignedCallContent.innerHTML = `
           <div class="call-box assigned">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h2 style="color: #e74c3c; margin: 0;">${myAssignedCall.type}${myBoxTag}</h2>
+              <h2 style="color: #e74c3c; margin: 0;">${myAssignedCall.type}${myAlarmTag}${myBoxTag}</h2>
               <div>
                 <button class="btn-clear-self" onclick="selfClearFromCall('${currentAssignedCallId}')">Clear Self From Call</button>
                 <button style="background:#34495e;" onclick="openUnitLogModal('${currentAssignedCallId}')">Open Activity Log Window</button>
@@ -1236,7 +1331,8 @@
         }
 
         const boxInfo = inc.boxArea ? ` [${inc.boxArea}]` : '';
-        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${boxInfo}`;
+        const alarmInfo = inc.alarmTitle ? ` [${inc.alarmTitle}]` : '';
+        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${alarmInfo}${boxInfo}`;
         document.getElementById('unitModalCallSub').innerText = `Location: ${inc.address}`;
 
         const logs = inc.logs || {};
