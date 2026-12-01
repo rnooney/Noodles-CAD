@@ -131,10 +131,39 @@
     #modalEditMap { height: 260px; width: 100%; border-radius: 6px; border: 1px solid #444; margin-bottom: 10px; }
     #map { height: 580px; width: 100%; border-radius: 0 0 6px 6px; border: 1px solid #444; }
 
-    /* LEAFLET UNIT BUBBLE MARKER CSS */
+    /* LEAFLET UNIT BUBBLE & STACKED MARKER CSS */
     .unit-bubble-icon-container { background: transparent !important; border: none !important; }
     .unit-bubble-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
     .unit-bubble-box { display: flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 16px; font-weight: bold; font-size: 12px; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.7); white-space: nowrap; text-align: center; }
+    
+    .unit-stack-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transform: translateY(-50%);
+    }
+    .unit-stack-wrapper .unit-bubble-box {
+      padding: 3px 9px;
+      font-size: 11px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .unit-stack-more-badge {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      border: 1.5px solid #f1c40f;
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .unit-stack-more-badge:hover {
+      background-color: #34495e;
+      color: #fff;
+    }
 
     /* MULTI-RADIO CHANNEL STYLES */
     .radio-assignment-row { display: flex; gap: 8px; align-items: center; background: #181818; padding: 8px 12px; border-radius: 4px; margin-bottom: 6px; border: 1px solid #333; }
@@ -871,6 +900,7 @@
     let gridOverlay;
     let incidentMarkersLayer, stationMarkersLayer, unitAvlMarkersLayer, boxAreasLayer;
     let callTakingMarker, modalEditMarker;
+    let expandedUnitStacks = new Set();
 
     let defaultMapLat = null;
     let defaultMapLng = null;
@@ -1096,6 +1126,19 @@
         iconSize: [60, 26],
         iconAnchor: [30, 13]
       });
+    }
+
+    function toggleUnitStackExpand(stackKey, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      if (expandedUnitStacks.has(stackKey)) {
+        expandedUnitStacks.delete(stackKey);
+      } else {
+        expandedUnitStacks.add(stackKey);
+      }
+      refreshMapLayers();
     }
 
     function formatAssignedShortIds(assignedUnitsArray) {
@@ -1636,6 +1679,11 @@
         map.removeLayer(shape);
       });
 
+      map.on('zoomend', () => {
+        expandedUnitStacks.clear();
+        refreshMapLayers();
+      });
+
       refreshMapLayers();
     }
 
@@ -1691,29 +1739,130 @@
         }
       });
 
+      // --- ZOOM-DEPENDENT UNIT STACKING ---
       unitAvlMarkersLayer.clearLayers();
       const now = Date.now();
 
+      const visibleUnits = [];
       Object.keys(loadedUnits).forEach(uId => {
         const unit = loadedUnits[uId];
         if (unit.location && unit.location.lat && unit.location.lng) {
-          const statusVal = unit.status || 'AVAILABLE';
+          const lat = parseFloat(unit.location.lat);
+          const lng = parseFloat(unit.location.lng);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            const pt = map.latLngToContainerPoint([lat, lng]);
+            const isGpsAvl = unit.location.type === 'LIVE_GPS_AVL';
+            const ageMs = now - (unit.location.lastUpdated || unit.lastUpdated || now);
+            const isStale = isGpsAvl && (ageMs > 2 * 60 * 1000);
+
+            visibleUnits.push({
+              id: uId,
+              unit: unit,
+              lat: lat,
+              lng: lng,
+              px: pt.x,
+              py: pt.y,
+              isStale: isStale
+            });
+          }
+        }
+      });
+
+      visibleUnits.sort((a, b) => {
+        const labelA = a.unit.shortId || a.id;
+        const labelB = b.unit.shortId || b.id;
+        return labelA.localeCompare(labelB, undefined, { numeric: true });
+      });
+
+      const stacks = [];
+      const visited = new Set();
+
+      for (let i = 0; i < visibleUnits.length; i++) {
+        if (visited.has(i)) continue;
+        const anchor = visibleUnits[i];
+        const group = [anchor];
+        visited.add(i);
+
+        for (let j = i + 1; j < visibleUnits.length; j++) {
+          if (visited.has(j)) continue;
+          const candidate = visibleUnits[j];
+          const dx = Math.abs(anchor.px - candidate.px);
+          const dy = Math.abs(anchor.py - candidate.py);
+
+          if (dx <= 48 && dy <= 26) {
+            group.push(candidate);
+            visited.add(j);
+          }
+        }
+        stacks.push(group);
+      }
+
+      stacks.forEach(group => {
+        if (group.length === 1) {
+          const item = group[0];
+          const statusVal = item.unit.status || 'AVAILABLE';
           const statusText = statusVal.replace(/_/g, ' ');
-          const shortDisplay = unit.shortId || uId;
-          
-          const isGpsAvl = unit.location.type === 'LIVE_GPS_AVL';
-          const ageMs = now - (unit.location.lastUpdated || unit.lastUpdated || now);
-          const isStale = isGpsAvl && (ageMs > 2 * 60 * 1000);
+          const shortDisplay = item.unit.shortId || item.id;
+          const bubbleIcon = createUnitBubbleIcon(shortDisplay, statusVal, item.isStale);
+          const staleTag = item.isStale ? '<br><span style="color:#f1c40f; font-weight:bold;">[STALE GPS SIGNAL]</span>' : '';
 
-          const bubbleIcon = createUnitBubbleIcon(shortDisplay, statusVal, isStale);
-          const staleTag = isStale ? '<br><span style="color:#f1c40f; font-weight:bold;">[STALE GPS SIGNAL]</span>' : '';
+          const marker = L.marker([item.lat, item.lng], { icon: bubbleIcon })
+            .bindPopup(`<b>Unit: ${item.id} (${shortDisplay})</b><br>Status: ${statusText}<br>Location Type: ${item.unit.location.type || 'AVL GPS'}${staleTag}`);
+          unitAvlMarkersLayer.addLayer(marker);
+        } else {
+          const stackKey = group.map(g => g.id).join('|');
+          const isCollapsible = group.length >= 4;
+          const isExpanded = expandedUnitStacks.has(stackKey);
+          const itemsToRender = (isCollapsible && !isExpanded) ? group.slice(0, 2) : group;
 
-          const marker = L.marker([unit.location.lat, unit.location.lng], { icon: bubbleIcon })
-            .bindPopup(`<b>Unit: ${uId} (${shortDisplay})</b><br>Status: ${statusText}<br>Location Type: ${unit.location.type || 'AVL GPS'}${staleTag}`);
+          let stackHtml = itemsToRender.map(item => {
+            const statusVal = item.unit.status || 'AVAILABLE';
+            const shortDisplay = item.unit.shortId || item.id;
+            const bg = getUnitStatusColor(statusVal);
+            const textColor = (statusVal === 'TRANSPORTING' || statusVal === 'ARRIVED') ? '#000' : '#fff';
+            const opacity = item.isStale ? 'opacity: 0.65;' : '';
+            const border = item.isStale ? 'border: 2px dashed #f1c40f;' : 'border: 2px solid #ffffff;';
+            return `<div class="unit-bubble-box" style="background-color:${bg}; color:${textColor}; ${opacity} ${border}">${shortDisplay}</div>`;
+          }).join('');
+
+          if (isCollapsible && !isExpanded) {
+            const hiddenCount = group.length - 2;
+            stackHtml += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${stackKey.replace(/'/g, "\\'")}', event)">+${hiddenCount} more</div>`;
+          } else if (isCollapsible && isExpanded) {
+            stackHtml += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${stackKey.replace(/'/g, "\\'")}', event)">▲ Collapse</div>`;
+          }
+
+          const renderedRows = itemsToRender.length + (isCollapsible ? 1 : 0);
+          const stackHeight = renderedRows * 26;
+
+          const stackIcon = L.divIcon({
+            className: 'unit-bubble-icon-container',
+            html: `<div class="unit-stack-wrapper">${stackHtml}</div>`,
+            iconSize: [72, stackHeight],
+            iconAnchor: [36, 13]
+          });
+
+          const popupHtml = group.map(item => {
+            const statusVal = item.unit.status || 'AVAILABLE';
+            const statusText = statusVal.replace(/_/g, ' ');
+            const shortDisplay = item.unit.shortId || item.id;
+            const staleTag = item.isStale ? ' <span style="color:#f1c40f; font-weight:bold;">[STALE GPS]</span>' : '';
+            return `<div style="border-bottom:1px solid #444; padding:4px 0;">
+              <b>${item.id} (${shortDisplay})</b>${staleTag}<br>
+              <span style="font-size:12px;">Status: ${statusText}</span>
+            </div>`;
+          }).join('');
+
+          const marker = L.marker([group[0].lat, group[0].lng], {
+            icon: stackIcon,
+            zIndexOffset: isExpanded ? 1000 : 500
+          }).bindPopup(`<div style="min-width:160px;"><b>Stacked Units (${group.length})</b>${popupHtml}</div>`);
+
           unitAvlMarkersLayer.addLayer(marker);
         }
       });
 
+      // --- BOX AREAS (SORTED BY PRIORITY & SIZE) ---
       boxAreasLayer.clearLayers();
       const sortedRenderKeys = Object.keys(loadedBoxAreas).sort((a, b) => {
         const boxA = loadedBoxAreas[a];
@@ -2468,7 +2617,6 @@
       const safeIdx = Math.min(Math.max(0, alarmIndex), matched.alarms.length - 1);
       const targetAlarm = matched.alarms[safeIdx];
 
-      // Sum all alarms from 0 up to safeIdx in series
       const cumulativeOrder = [];
       for (let i = 0; i <= safeIdx; i++) {
         const stepOrder = matched.alarms[i].responseOrder || [];
@@ -2785,7 +2933,6 @@
         });
       }
 
-      // Render cumulative total from Alarm 0 through activeBuildingAlarmIdx
       if (previewBox) {
         const cumulativeUnits = [];
         for (let i = 0; i <= activeBuildingAlarmIdx; i++) {
@@ -2799,7 +2946,6 @@
     function addAlarmLevelToBuilder() {
       const nextNum = buildingAlarmsList.length + 1;
       const suffix = nextNum === 2 ? 'nd' : (nextNum === 3 ? 'rd' : 'th');
-      // Starts empty because alarms operate in series (incremental additions)
       buildingAlarmsList.push({
         title: `${nextNum}${suffix} Alarm`,
         responseOrder: []
@@ -3345,7 +3491,6 @@
         document.getElementById('modalTypeInput').value = inc.type;
         document.getElementById('modalCurrentAlarmDisplay').value = alarmTitle;
 
-        // Populate cumulative alarm upgrade selector for this call type
         const alarmSelect = document.getElementById('modalAlarmUpgradeSelect');
         const matchedCt = loadedCallTypes.find(t => t.name.toLowerCase() === (inc.type || '').trim().toLowerCase());
         if (alarmSelect) {
