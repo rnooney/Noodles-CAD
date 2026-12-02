@@ -73,7 +73,7 @@
     .box-badge { background: #8e44ad; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; }
     .alarm-badge { background: #d35400; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; border: 1px solid #e67e22; }
 
-    /* EMD DETERMINANT BADGES & TRIAGE PANEL */
+    /* EMD DETERMINANT BADGES, TRIAGE PANEL & DLS PAI BOX */
     .emd-badge {
       font-family: monospace;
       padding: 3px 8px;
@@ -105,13 +105,25 @@
       border-left: 4px solid #3498db;
       padding: 12px 14px;
       border-radius: 4px;
-      margin: 12px 0;
+      margin: 12px 0 8px 0;
       font-size: 14px;
       color: #ecf0f1;
     }
     .emd-triage-box.level-ECHO { border-color: #e74c3c; border-left-color: #e74c3c; background: #261414; }
     .emd-triage-box.level-DELTA { border-color: #e67e22; border-left-color: #e67e22; background: #241a12; }
     .emd-triage-box.level-CHARLIE { border-color: #f1c40f; border-left-color: #f1c40f; background: #242012; }
+
+    .emd-pai-dls-box {
+      background: #14241b;
+      border: 1px solid #27ae60;
+      border-left: 4px solid #2ecc71;
+      padding: 12px 14px;
+      border-radius: 4px;
+      margin: 8px 0 12px 0;
+      font-size: 13px;
+      color: #d1f2eb;
+      line-height: 1.45;
+    }
 
     /* LEAFLET UNIT BUBBLE & STACKED MARKER CSS */
     .unit-bubble-icon-container { background: transparent !important; border: none !important; }
@@ -497,6 +509,7 @@
     let loadedStationsMap = {};
     let loadedBoxAreas = {};
     let loadedTraits = [];
+    let loadedEmdProtocols = {};
     let expandedUnitStacks = new Set();
     
     let defaultMapLat = null;
@@ -563,6 +576,24 @@
       const emdEntry = logEntries.find(entry => entry && entry.author === 'EMD SYSTEM');
       return emdEntry ? emdEntry.text : null;
     }
+
+    // --- HELPER: RESOLVE PRE-ARRIVAL INSTRUCTIONS (DLS) FROM PROTOCOL ---
+    function resolvePreArrivalInstructions(inc) {
+      if (!inc || !inc.emdCode) return null;
+      const codePrefix = String(inc.emdCode).split('-')[0].trim();
+      const proto = loadedEmdProtocols[codePrefix];
+      if (!proto || !proto.pai || proto.pai.trim() === '') return null;
+      return {
+        protocolName: proto.name || `Protocol ${codePrefix}`,
+        pai: proto.pai.trim()
+      };
+    }
+
+    // --- LISTEN FOR EMD PROTOCOLS (FOR PRE-ARRIVAL INSTRUCTIONS) ---
+    db.ref('emdProtocols').on('value', (snapshot) => {
+      loadedEmdProtocols = snapshot.val() || {};
+      renderIncidentViews();
+    });
 
     // --- REALTIME LISTEN FOR DEFAULT MAP VIEW ---
     db.ref('mapSettings/defaultView').on('value', (snapshot) => {
@@ -1193,7 +1224,7 @@
       });
     }
 
-    // --- REALTIME INCIDENT LISTENER WITH AUDIO NOTIFICATIONS & EMD DISPLAY ---
+    // --- REALTIME INCIDENT LISTENER WITH AUDIO NOTIFICATIONS, EMD & DLS PAI DISPLAY ---
     db.ref('incidents').on('value', (snapshot) => {
       loadedIncidents = snapshot.val() || {};
       renderIncidentViews();
@@ -1291,7 +1322,7 @@
         const myAlarmTag = myAssignedCall.alarmTitle ? ` <span class="alarm-badge">${myAssignedCall.alarmTitle}</span>` : '';
         const myEmdBadge = buildEmdBadgeHtml(myAssignedCall);
 
-        // Build EMD Triage Criteria Callout Box if EMD code or triage log is present
+        // Build EMD Triage Criteria Callout Box
         let emdBannerHtml = '';
         const emdSummaryText = extractEmdTriageSummary(myAssignedCall);
         if (myAssignedCall.emdCode || emdSummaryText) {
@@ -1308,6 +1339,20 @@
           `;
         }
 
+        // Build Pre-Arrival Instructions (DLS) Callout Box
+        let paiDlsBannerHtml = '';
+        const paiData = resolvePreArrivalInstructions(myAssignedCall);
+        if (paiData) {
+          paiDlsBannerHtml = `
+            <div class="emd-pai-dls-box">
+              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #2ecc71; font-weight: bold; margin-bottom: 4px;">
+                Dispatch Life Support / Pre-Arrival Instructions (${paiData.protocolName})
+              </div>
+              <div>${paiData.pai}</div>
+            </div>
+          `;
+        }
+
         assignedCallContent.innerHTML = `
           <div class="call-box assigned">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -1318,6 +1363,7 @@
               </div>
             </div>
             ${emdBannerHtml}
+            ${paiDlsBannerHtml}
             ${multiRadioBanner}
             <p style="font-size: 16px; margin-top: 10px;"><strong>Location / Address:</strong> ${myAssignedCall.address}</p>
             <p style="font-size: 16px;"><strong>Assigned Units:</strong> ${formatAssignedShortIds(myAssignedCall.assignedUnits)}</p>
