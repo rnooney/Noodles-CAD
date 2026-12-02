@@ -73,6 +73,46 @@
     .box-badge { background: #8e44ad; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; }
     .alarm-badge { background: #d35400; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; border: 1px solid #e67e22; }
 
+    /* EMD DETERMINANT BADGES & TRIAGE PANEL */
+    .emd-badge {
+      font-family: monospace;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 12px;
+      margin-left: 6px;
+      display: inline-block;
+      background: #2c3e50;
+      color: #ecf0f1;
+      border: 1px solid #555;
+      vertical-align: middle;
+    }
+    .emd-badge-ALPHA { background: #27ae60; color: #fff; border-color: #2ecc71; }
+    .emd-badge-BRAVO { background: #2980b9; color: #fff; border-color: #3498db; }
+    .emd-badge-CHARLIE { background: #f39c12; color: #000; border-color: #f1c40f; }
+    .emd-badge-DELTA { background: #e67e22; color: #fff; border-color: #d35400; }
+    .emd-badge-ECHO { background: #c0392b; color: #fff; border-color: #e74c3c; animation: pulseEmd 1.5s infinite; }
+
+    @keyframes pulseEmd {
+      0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(231, 76, 60, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+    }
+
+    .emd-triage-box {
+      background: #141c24;
+      border: 1px solid #2980b9;
+      border-left: 4px solid #3498db;
+      padding: 12px 14px;
+      border-radius: 4px;
+      margin: 12px 0;
+      font-size: 14px;
+      color: #ecf0f1;
+    }
+    .emd-triage-box.level-ECHO { border-color: #e74c3c; border-left-color: #e74c3c; background: #261414; }
+    .emd-triage-box.level-DELTA { border-color: #e67e22; border-left-color: #e67e22; background: #241a12; }
+    .emd-triage-box.level-CHARLIE { border-color: #f1c40f; border-left-color: #f1c40f; background: #242012; }
+
     /* LEAFLET UNIT BUBBLE & STACKED MARKER CSS */
     .unit-bubble-icon-container { background: transparent !important; border: none !important; }
     .unit-bubble-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
@@ -507,6 +547,23 @@
       return Math.abs(area / 2);
     }
 
+    // --- HELPER: RENDER EMD BADGE HTML ---
+    function buildEmdBadgeHtml(inc) {
+      if (!inc || !inc.emdCode) return '';
+      const level = (inc.emdLevel || '').toUpperCase();
+      const levelClass = level ? `emd-badge-${level}` : '';
+      const label = level ? `${inc.emdCode} (${level})` : inc.emdCode;
+      return `<span class="emd-badge ${levelClass}">EMD: ${label}</span>`;
+    }
+
+    // --- HELPER: EXTRACT EMD TRIAGE LOG SUMMARY ---
+    function extractEmdTriageSummary(inc) {
+      if (!inc || !inc.logs) return null;
+      const logEntries = Object.values(inc.logs);
+      const emdEntry = logEntries.find(entry => entry && entry.author === 'EMD SYSTEM');
+      return emdEntry ? emdEntry.text : null;
+    }
+
     // --- REALTIME LISTEN FOR DEFAULT MAP VIEW ---
     db.ref('mapSettings/defaultView').on('value', (snapshot) => {
       const view = snapshot.val();
@@ -911,6 +968,7 @@
           const isPending = inc.status === 'PENDING' || (!inc.assignedUnits || inc.assignedUnits.length === 0);
           const boxTag = inc.boxArea ? ` [${inc.boxArea}]` : '';
           const alarmTag = inc.alarmTitle ? ` [${inc.alarmTitle}]` : '';
+          const emdTag = inc.emdCode ? ` (${inc.emdCode})` : '';
           
           let radioInfo = '';
           const radios = Array.isArray(inc.radioChannels) ? inc.radioChannels : Object.values(inc.radioChannels || {});
@@ -920,7 +978,7 @@
 
           const markerIcon = isPending ? yellowPendingIcon : redActiveIcon;
           const marker = L.marker([inc.lat, inc.lng], { icon: markerIcon })
-            .bindPopup(`<b>${inc.type}${alarmTag} [${isPending ? 'PENDING' : 'ACTIVE'}]</b><br>${inc.address}${boxTag}${radioInfo}<br>Assigned: ${formatAssignedShortIds(inc.assignedUnits)}`);
+            .bindPopup(`<b>${inc.type}${emdTag}${alarmTag} [${isPending ? 'PENDING' : 'ACTIVE'}]</b><br>${inc.address}${boxTag}${radioInfo}<br>Assigned: ${formatAssignedShortIds(inc.assignedUnits)}`);
           incidentMarkersLayer.addLayer(marker);
         }
       });
@@ -1135,7 +1193,7 @@
       });
     }
 
-    // --- REALTIME INCIDENT LISTENER WITH AUDIO NOTIFICATIONS ---
+    // --- REALTIME INCIDENT LISTENER WITH AUDIO NOTIFICATIONS & EMD DISPLAY ---
     db.ref('incidents').on('value', (snapshot) => {
       loadedIncidents = snapshot.val() || {};
       renderIncidentViews();
@@ -1174,6 +1232,7 @@
         const isPending = inc.status === 'PENDING' || assignedUnits.length === 0;
         const boxBadge = inc.boxArea ? `<span class="box-badge">${inc.boxArea}</span>` : '';
         const alarmBadge = inc.alarmTitle ? `<span class="alarm-badge">${inc.alarmTitle}</span>` : '';
+        const emdBadgeHtml = buildEmdBadgeHtml(inc);
 
         if (isAssignedToMe) {
           myAssignedCall = inc;
@@ -1193,9 +1252,9 @@
         const selfDispatchBtn = (!isAssignedToMe && activeUnit) ? `<button class="btn-self-dispatch" onclick="selfDispatchToCall('${id}')">Self Dispatch To Call</button>` : '';
 
         card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
             <h3 style="margin: 0; color: ${isAssignedToMe ? '#e74c3c' : (isPending ? '#f1c40f' : '#fff')}; font-size: 16px;">
-              ${inc.type} ${alarmBadge} ${isAssignedToMe ? '(YOUR ASSIGNED CALL)' : (isPending ? '[PENDING]' : '')} ${boxBadge}
+              ${inc.type} ${emdBadgeHtml} ${alarmBadge} ${isAssignedToMe ? '(YOUR ASSIGNED CALL)' : (isPending ? '[PENDING]' : '')} ${boxBadge}
             </h3>
             <div>
               ${selfDispatchBtn}
@@ -1230,16 +1289,35 @@
 
         const myBoxTag = myAssignedCall.boxArea ? ` <span class="box-badge">${myAssignedCall.boxArea}</span>` : '';
         const myAlarmTag = myAssignedCall.alarmTitle ? ` <span class="alarm-badge">${myAssignedCall.alarmTitle}</span>` : '';
+        const myEmdBadge = buildEmdBadgeHtml(myAssignedCall);
+
+        // Build EMD Triage Criteria Callout Box if EMD code or triage log is present
+        let emdBannerHtml = '';
+        const emdSummaryText = extractEmdTriageSummary(myAssignedCall);
+        if (myAssignedCall.emdCode || emdSummaryText) {
+          const levelUpper = (myAssignedCall.emdLevel || '').toUpperCase();
+          const levelClass = levelUpper ? `level-${levelUpper}` : '';
+          const displaySummary = emdSummaryText || `Determinant Code: ${myAssignedCall.emdCode}${levelUpper ? ' (' + levelUpper + ')' : ''}`;
+          emdBannerHtml = `
+            <div class="emd-triage-box ${levelClass}">
+              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #3498db; font-weight: bold; margin-bottom: 4px;">
+                Medical Dispatch Triage Criteria
+              </div>
+              <div>${displaySummary}</div>
+            </div>
+          `;
+        }
 
         assignedCallContent.innerHTML = `
           <div class="call-box assigned">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h2 style="color: #e74c3c; margin: 0;">${myAssignedCall.type}${myAlarmTag}${myBoxTag}</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h2 style="color: #e74c3c; margin: 0;">${myAssignedCall.type}${myEmdBadge}${myAlarmTag}${myBoxTag}</h2>
               <div>
                 <button class="btn-clear-self" onclick="selfClearFromCall('${currentAssignedCallId}')">Clear Self From Call</button>
                 <button style="background:#34495e;" onclick="openUnitLogModal('${currentAssignedCallId}')">Open Activity Log Window</button>
               </div>
             </div>
+            ${emdBannerHtml}
             ${multiRadioBanner}
             <p style="font-size: 16px; margin-top: 10px;"><strong>Location / Address:</strong> ${myAssignedCall.address}</p>
             <p style="font-size: 16px;"><strong>Assigned Units:</strong> ${formatAssignedShortIds(myAssignedCall.assignedUnits)}</p>
@@ -1332,7 +1410,8 @@
 
         const boxInfo = inc.boxArea ? ` [${inc.boxArea}]` : '';
         const alarmInfo = inc.alarmTitle ? ` [${inc.alarmTitle}]` : '';
-        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${alarmInfo}${boxInfo}`;
+        const emdInfo = inc.emdCode ? ` [EMD: ${inc.emdCode}]` : '';
+        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${emdInfo}${alarmInfo}${boxInfo}`;
         document.getElementById('unitModalCallSub').innerText = `Location: ${inc.address}`;
 
         const logs = inc.logs || {};
