@@ -131,6 +131,23 @@
       margin-bottom: 12px;
     }
 
+    /* EMD MANAGER MODAL CRITERIA ROWS */
+    .emd-crit-builder-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #141414;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #333;
+      margin-bottom: 6px;
+    }
+    .emd-crit-builder-row input, .emd-crit-builder-row select {
+      margin-bottom: 0;
+      padding: 7px;
+      font-size: 13px;
+    }
+
     /* INCIDENT CARDS */
     .incident-card { background: #2a2a2a; padding: 18px; margin-bottom: 14px; border-left: 6px solid #e63946; border-radius: 0 6px 6px 0; }
     .incident-card.pending { border-left-color: #f1c40f; background: #2a2818; }
@@ -183,7 +200,7 @@
     .btn-edit-unit:hover { background: #d35400; color: #fff; }
     .btn-remove-unit { background: #c0392b; color: #fff; padding: 4px 10px; font-size: 11px; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-left: 6px; }
     .btn-remove-unit:hover { background: #e74c3c; }
-    .btn-header-mgr { background: #2980b9; float: right; margin-top: -10px; margin-left: 8px; }
+    .btn-header-mgr { background: #2980b9; float: right; margin-top: -10px; margin-left: 8px; font-size: 13px; padding: 9px 13px; }
     .btn-header-mgr:hover { background: #3498db; }
     .btn-action-sm { font-size: 11px; padding: 4px 10px; margin-left: 4px; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; color: #fff; }
     .btn-edit-sm { background: #f39c12; color: #000; }
@@ -294,6 +311,7 @@
       <h1 style="margin-bottom: 15px; float: left;">CAD Dispatcher Console</h1>
       <button class="btn-header-mgr" onclick="openStationModal()">Manage Stations</button>
       <button class="btn-header-mgr" onclick="openCallTypesModal()">Call Types</button>
+      <button class="btn-header-mgr" style="background:#2980b9;" onclick="openEmdProtocolsModal()">EMD Protocols</button>
       <button class="btn-header-mgr" onclick="openRadioChannelsModal()">Radio Channels</button>
       <button class="btn-header-mgr" onclick="openTraitsModal()">Trait Categories</button>
       <button class="btn-header-mgr" style="background:#8e44ad;" onclick="openBoxAreasModal()">Box Areas</button>
@@ -500,6 +518,54 @@
       <div id="map"></div>
     </div>
 
+  </div>
+
+  <!-- CUSTOM EMD PROTOCOL MANAGER MODAL -->
+  <div class="modal-overlay" id="emdProtocolsModal">
+    <div class="modal-content" style="max-width: 860px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h2 style="margin: 0; color: #3498db;">Custom EMD Protocols & Determinant Manager</h2>
+        <button onclick="closeEmdProtocolsModal()" style="background: #555;">Close Window</button>
+      </div>
+      <p style="color:#aaa; font-size:13px; margin: 0 0 15px 0;">Create or edit Emergency Medical Dispatch protocols, custom determinant codes, and Pre-Arrival Instructions (DLS) stored in Firebase.</p>
+
+      <div style="background: #161b22; border: 1px solid #2c3e50; border-left: 4px solid #3498db; padding: 15px; border-radius: 4px; margin-bottom: 18px;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 110px;">
+            <span class="section-title">Protocol # / ID</span>
+            <input type="text" id="emdEditCodeInput" placeholder="e.g. 02, 26, 32" style="margin-bottom: 10px;">
+          </div>
+          <div style="flex: 2.5; min-width: 220px;">
+            <span class="section-title">Chief Complaint Protocol Title</span>
+            <input type="text" id="emdEditNameInput" placeholder="e.g. 26 - Sick Person (Specific Diagnosis)" style="margin-bottom: 10px;">
+          </div>
+          <div style="flex: 2; min-width: 180px;">
+            <span class="section-title">Default Mapped Call Type</span>
+            <input type="text" id="emdEditDefaultTypeInput" placeholder="e.g. Sick Person, Chest Pain" style="margin-bottom: 10px;">
+          </div>
+        </div>
+
+        <span class="section-title">Pre-Arrival Instructions (Dispatch Life Support / DLS)</span>
+        <textarea id="emdEditPaiInput" placeholder="Enter step-by-step caller instructions displayed during triage..." style="height: 62px; margin-bottom: 12px; font-size: 13px;"></textarea>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="section-title" style="color:#f1c40f; margin-bottom:0;">Determinant Criteria & Acuity Codes:</span>
+          <button type="button" onclick="addEmdCriterionRow()" style="background: #27ae60; font-size: 12px; padding: 5px 12px;">+ Add Determinant Criterion</button>
+        </div>
+
+        <div id="emdCriteriaBuilderList" style="margin-bottom: 12px;"></div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" onclick="saveCustomEmdProtocol()" style="background: #2980b9; flex: 2; padding: 12px; font-size: 14px;">Save EMD Protocol to Firebase</button>
+          <button type="button" onclick="resetEmdEditorForm()" style="background: #444; flex: 1; padding: 12px; font-size: 14px;">Clear Form</button>
+        </div>
+      </div>
+
+      <div class="section-title">Configured EMD Protocols (Sorted by Protocol Code)</div>
+      <div id="configuredEmdProtocolsList" style="max-height: 250px; overflow-y: auto; background: #0a0a0a; padding: 10px; border-radius: 4px; border: 1px solid #333;">
+        <em>Loading EMD protocols...</em>
+      </div>
+    </div>
   </div>
 
   <!-- BOX AREAS MANAGER MODAL -->
@@ -1048,6 +1114,7 @@
     let loadedRadioChannels = [];
     let loadedTraits = [];
     let loadedBoxAreas = {};
+    let loadedEmdProtocols = {};
 
     // Multi-Alarm Call Type Builder State
     let buildingAlarmsList = [{ title: "1st Alarm", responseOrder: [] }];
@@ -1087,18 +1154,18 @@
     });
 
     // ========================================================
-    // --- EMERGENCY MEDICAL DISPATCH (EMD) PROTOCOL ENGINE ---
+    // --- FIREBASE-SYNCED EMD PROTOCOL ENGINE & MANAGER ---
     // ========================================================
-    const EMD_PROTOCOLS = {
+    const DEFAULT_EMD_PROTOCOLS = {
       "01": {
         name: "01 - Abdominal Pain / Problems",
         defaultCallType: "Medical - Abdominal Pain",
         pai: "Do not give anything to eat or drink. Keep patient in a comfortable position.",
         criteria: [
-          { id: "01D1", level: "DELTA", suffix: "D-1", label: "Not alert / altered mental status", alarmIdx: 1 },
-          { id: "01C1", level: "CHARLIE", suffix: "C-1", label: "Suspected aortic aneurysm (tearing/ripping back pain, age >= 50)", alarmIdx: 1 },
-          { id: "01C2", level: "CHARLIE", suffix: "C-2", label: "Fainting or near-fainting (syncope)", alarmIdx: 1 },
-          { id: "01A1", level: "ALPHA", suffix: "A-1", label: "Alert, normal breathing, no fainting", alarmIdx: 0 }
+          { level: "DELTA", suffix: "D-1", label: "Not alert / altered mental status", alarmIdx: 1 },
+          { level: "CHARLIE", suffix: "C-1", label: "Suspected aortic aneurysm (tearing/ripping back pain, age >= 50)", alarmIdx: 1 },
+          { level: "CHARLIE", suffix: "C-2", label: "Fainting or near-fainting (syncope)", alarmIdx: 1 },
+          { level: "ALPHA", suffix: "A-1", label: "Alert, normal breathing, no fainting", alarmIdx: 0 }
         ]
       },
       "06": {
@@ -1106,10 +1173,10 @@
         defaultCallType: "Difficulty Breathing",
         pai: "Allow patient to sit upright (position of comfort). Loosen tight clothing. Have rescue inhaler ready.",
         criteria: [
-          { id: "06E1", level: "ECHO", suffix: "E-1", label: "Ineffective / agonal breathing", alarmIdx: 2 },
-          { id: "06D1", level: "DELTA", suffix: "D-1", label: "Not alert / severe respiratory distress (unable to speak full sentences)", alarmIdx: 1 },
-          { id: "06D2", level: "DELTA", suffix: "D-2", label: "Clammy, cold sweats, or cyanosis (blue/gray skin)", alarmIdx: 1 },
-          { id: "06C1", level: "CHARLIE", suffix: "C-1", label: "Abnormal breathing with history of asthma/COPD/CHF", alarmIdx: 1 }
+          { level: "ECHO", suffix: "E-1", label: "Ineffective / agonal breathing", alarmIdx: 2 },
+          { level: "DELTA", suffix: "D-1", label: "Not alert / severe respiratory distress (unable to speak full sentences)", alarmIdx: 1 },
+          { level: "DELTA", suffix: "D-2", label: "Clammy, cold sweats, or cyanosis (blue/gray skin)", alarmIdx: 1 },
+          { level: "CHARLIE", suffix: "C-1", label: "Abnormal breathing with history of asthma/COPD/CHF", alarmIdx: 1 }
         ]
       },
       "09": {
@@ -1117,9 +1184,9 @@
         defaultCallType: "Cardiac Arrest",
         pai: "CRITICAL: Start Hands-Only CPR immediately (100-120 compressions/min, 2 inches deep). Send someone to retrieve an AED.",
         criteria: [
-          { id: "09E1", level: "ECHO", suffix: "E-1", label: "Not breathing at all / suspected cardiac arrest", alarmIdx: 2 },
-          { id: "09E2", level: "ECHO", suffix: "E-2", label: "Ineffective / agonal breathing", alarmIdx: 2 },
-          { id: "09B1", level: "BRAVO", suffix: "B-1", label: "Obvious death (cold/stiff, rigor mortis, valid DNR on scene)", alarmIdx: 0 }
+          { level: "ECHO", suffix: "E-1", label: "Not breathing at all / suspected cardiac arrest", alarmIdx: 2 },
+          { level: "ECHO", suffix: "E-2", label: "Ineffective / agonal breathing", alarmIdx: 2 },
+          { level: "BRAVO", suffix: "B-1", label: "Obvious death (cold/stiff, rigor mortis, valid DNR on scene)", alarmIdx: 0 }
         ]
       },
       "10": {
@@ -1127,11 +1194,11 @@
         defaultCallType: "Chest Pain",
         pai: "Have patient rest quietly. If not allergic, no bleeding, and prescribed/alert, chew 1 adult (325mg) or 4 baby (81mg) aspirin.",
         criteria: [
-          { id: "10D1", level: "DELTA", suffix: "D-1", label: "Not alert / altered mental status", alarmIdx: 1 },
-          { id: "10D2", level: "DELTA", suffix: "D-2", label: "Difficulty speaking between breaths / severe distress", alarmIdx: 1 },
-          { id: "10D3", level: "DELTA", suffix: "D-3", label: "Clammy or cold sweats", alarmIdx: 1 },
-          { id: "10C1", level: "CHARLIE", suffix: "C-1", label: "Abnormal breathing or cardiac history (heart attack/stents)", alarmIdx: 1 },
-          { id: "10A1", level: "ALPHA", suffix: "A-1", label: "Normal breathing, alert, age under 35 with no cardiac history", alarmIdx: 0 }
+          { level: "DELTA", suffix: "D-1", label: "Not alert / altered mental status", alarmIdx: 1 },
+          { level: "DELTA", suffix: "D-2", label: "Difficulty speaking between breaths / severe distress", alarmIdx: 1 },
+          { level: "DELTA", suffix: "D-3", label: "Clammy or cold sweats", alarmIdx: 1 },
+          { level: "CHARLIE", suffix: "C-1", label: "Abnormal breathing or cardiac history (heart attack/stents)", alarmIdx: 1 },
+          { level: "ALPHA", suffix: "A-1", label: "Normal breathing, alert, age under 35 with no cardiac history", alarmIdx: 0 }
         ]
       },
       "17": {
@@ -1139,10 +1206,10 @@
         defaultCallType: "Fall Injury",
         pai: "Do not move the patient unless in immediate danger. Control any external bleeding with direct pressure.",
         criteria: [
-          { id: "17D1", level: "DELTA", suffix: "D-1", label: "Extreme fall (10 feet or more / 1 story) or not alert", alarmIdx: 1 },
-          { id: "17D2", level: "DELTA", suffix: "D-2", label: "Unconscious or abnormal breathing", alarmIdx: 1 },
-          { id: "17B1", level: "BRAVO", suffix: "B-1", label: "Possibly dangerous body area (hip, pelvis, neck/back) or bleeding", alarmIdx: 0 },
-          { id: "17A1", level: "ALPHA", suffix: "A-1", label: "Non-dangerous body area (extremity/lift assist), alert", alarmIdx: 0 }
+          { level: "DELTA", suffix: "D-1", label: "Extreme fall (10 feet or more / 1 story) or not alert", alarmIdx: 1 },
+          { level: "DELTA", suffix: "D-2", label: "Unconscious or abnormal breathing", alarmIdx: 1 },
+          { level: "BRAVO", suffix: "B-1", label: "Possibly dangerous body area (hip, pelvis, neck/back) or bleeding", alarmIdx: 0 },
+          { level: "ALPHA", suffix: "A-1", label: "Non-dangerous body area (extremity/lift assist), alert", alarmIdx: 0 }
         ]
       },
       "29": {
@@ -1150,10 +1217,10 @@
         defaultCallType: "MVA",
         pai: "Advise caller to stay clear of traffic hazards. Do not move injured occupants unless vehicle is on fire or submerged.",
         criteria: [
-          { id: "29D1", level: "DELTA", suffix: "D-1", label: "High-mechanism (rollover, ejection, pedestrian/motorcycle, high speed)", alarmIdx: 1 },
-          { id: "29D2", level: "DELTA", suffix: "D-2", label: "Pinned / trapped occupant (extrication required)", alarmIdx: 1 },
-          { id: "29B1", level: "BRAVO", suffix: "B-1", label: "Injuries reported, unknown status, or airbags deployed", alarmIdx: 0 },
-          { id: "29A1", level: "ALPHA", suffix: "A-1", label: "Minor collision, no injuries reported (property damage / check-out)", alarmIdx: 0 }
+          { level: "DELTA", suffix: "D-1", label: "High-mechanism (rollover, ejection, pedestrian/motorcycle, high speed)", alarmIdx: 1 },
+          { level: "DELTA", suffix: "D-2", label: "Pinned / trapped occupant (extrication required)", alarmIdx: 1 },
+          { level: "BRAVO", suffix: "B-1", label: "Injuries reported, unknown status, or airbags deployed", alarmIdx: 0 },
+          { level: "ALPHA", suffix: "A-1", label: "Minor collision, no injuries reported (property damage / check-out)", alarmIdx: 0 }
         ]
       },
       "31": {
@@ -1161,10 +1228,10 @@
         defaultCallType: "Unconscious Person",
         pai: "Place patient flat on back (or recovery position if vomiting). Check airway and monitor breathing continuously.",
         criteria: [
-          { id: "31E1", level: "ECHO", suffix: "E-1", label: "Ineffective / agonal breathing", alarmIdx: 2 },
-          { id: "31D1", level: "DELTA", suffix: "D-1", label: "Unconscious / unresponsive to stimuli", alarmIdx: 1 },
-          { id: "31C1", level: "CHARLIE", suffix: "C-1", label: "Alert with abnormal breathing or cardiac history", alarmIdx: 1 },
-          { id: "31A1", level: "ALPHA", suffix: "A-1", label: "Single fainting episode, now completely alert and breathing normally", alarmIdx: 0 }
+          { level: "ECHO", suffix: "E-1", label: "Ineffective / agonal breathing", alarmIdx: 2 },
+          { level: "DELTA", suffix: "D-1", label: "Unconscious / unresponsive to stimuli", alarmIdx: 1 },
+          { level: "CHARLIE", suffix: "C-1", label: "Alert with abnormal breathing or cardiac history", alarmIdx: 1 },
+          { level: "ALPHA", suffix: "A-1", label: "Single fainting episode, now completely alert and breathing normally", alarmIdx: 0 }
         ]
       }
     };
@@ -1172,15 +1239,55 @@
     const EMD_LEVEL_RANK = { "ALPHA": 1, "BRAVO": 2, "CHARLIE": 3, "DELTA": 4, "ECHO": 5 };
     let currentEmdEvaluation = null;
 
-    function initEmdDropdown() {
+    // Listen to Firebase emdProtocols
+    db.ref('emdProtocols').on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        db.ref('emdProtocols').set(DEFAULT_EMD_PROTOCOLS);
+        return;
+      }
+
+      loadedEmdProtocols = {};
+      Object.keys(data).forEach(code => {
+        const raw = data[code];
+        const rawCriteria = Array.isArray(raw.criteria) ? raw.criteria : Object.values(raw.criteria || {});
+        loadedEmdProtocols[code] = {
+          code: code,
+          name: raw.name || code,
+          defaultCallType: raw.defaultCallType || 'Medical Emergency',
+          pai: raw.pai || '',
+          criteria: rawCriteria.map((c, idx) => ({
+            id: c.id || `${code}_${idx}`,
+            level: (c.level || 'ALPHA').toUpperCase(),
+            suffix: c.suffix || 'A-1',
+            label: c.label || 'Standard Criteria',
+            alarmIdx: parseInt(c.alarmIdx) || 0
+          }))
+        };
+      });
+
+      refreshEmdDropdown();
+      renderConfiguredEmdProtocolsList();
+    });
+
+    function refreshEmdDropdown() {
       const select = document.getElementById('emdProtocolSelect');
       if (!select) return;
-      Object.keys(EMD_PROTOCOLS).forEach(code => {
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- Select Chief Complaint Protocol --</option>';
+
+      const sortedCodes = Object.keys(loadedEmdProtocols).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      sortedCodes.forEach(code => {
         const opt = document.createElement('option');
         opt.value = code;
-        opt.innerText = EMD_PROTOCOLS[code].name;
+        opt.innerText = loadedEmdProtocols[code].name;
+        if (code === currentVal) opt.selected = true;
         select.appendChild(opt);
       });
+
+      if (currentVal && loadedEmdProtocols[currentVal]) {
+        renderEmdQuestions();
+      }
     }
 
     function toggleEmdPanelBody() {
@@ -1201,7 +1308,7 @@
       const paiBox = document.getElementById('emdPaiContainer');
       container.innerHTML = '';
 
-      if (!code || !EMD_PROTOCOLS[code]) {
+      if (!code || !loadedEmdProtocols[code]) {
         container.innerHTML = '<em style="color: #7f8c8d; font-size: 12px;">Select a Chief Complaint Protocol above to load clinical determinant criteria.</em>';
         paiBox.style.display = 'none';
         currentEmdEvaluation = null;
@@ -1209,7 +1316,7 @@
         return;
       }
 
-      const proto = EMD_PROTOCOLS[code];
+      const proto = loadedEmdProtocols[code];
       proto.criteria.forEach(item => {
         const label = document.createElement('label');
         label.className = 'emd-q-item';
@@ -1222,21 +1329,27 @@
         container.appendChild(label);
       });
 
-      paiBox.innerHTML = `<strong>Pre-Arrival Instructions (DLS):</strong> ${proto.pai}`;
-      paiBox.style.display = 'block';
+      if (proto.pai && proto.pai.trim() !== '') {
+        paiBox.innerHTML = `<strong>Pre-Arrival Instructions (DLS):</strong> ${proto.pai}`;
+        paiBox.style.display = 'block';
+      } else {
+        paiBox.style.display = 'none';
+      }
       evaluateEmdDeterminant();
     }
 
     function evaluateEmdDeterminant() {
       const code = document.getElementById('emdProtocolSelect').value;
-      if (!code || !EMD_PROTOCOLS[code]) return;
+      if (!code || !loadedEmdProtocols[code]) return;
 
-      const proto = EMD_PROTOCOLS[code];
+      const proto = loadedEmdProtocols[code];
       const vitals = document.getElementById('emdVitalsSelect').value;
       const age = parseInt(document.getElementById('emdPatientAge').value);
       const checkedIds = Array.from(document.querySelectorAll('.emd-criterion-cb:checked')).map(cb => cb.value);
 
-      let winning = proto.criteria[proto.criteria.length - 1];
+      let winning = proto.criteria.length > 0
+        ? proto.criteria[proto.criteria.length - 1]
+        : { level: "ALPHA", suffix: "A-1", label: "Standard evaluation", alarmIdx: 0 };
 
       if (vitals === 'NO_NO' || vitals === 'NO_AGONAL') {
         winning = { level: "ECHO", suffix: "E-1", label: "Not breathing / ineffective breathing override", alarmIdx: 2 };
@@ -1255,11 +1368,12 @@
         winning = { level: "CHARLIE", suffix: "C-2", label: "Chest pain age 35 or older", alarmIdx: 1 };
       }
 
+      const titlePart = proto.name.includes(' - ') ? proto.name.split(' - ')[1] : proto.name;
       const fullCode = `${code}-${winning.suffix}`;
       currentEmdEvaluation = {
         fullCode: fullCode,
         level: winning.level,
-        description: `${proto.name.split(' - ')[1]} (${winning.label})`,
+        description: `${titlePart} (${winning.label})`,
         defaultCallType: proto.defaultCallType,
         alarmIdx: winning.alarmIdx,
         age: !isNaN(age) ? `${age}yo` : 'Age Unk',
@@ -1307,6 +1421,165 @@
       document.getElementById('emdVitalsSelect').value = 'YES_YES';
       currentEmdEvaluation = null;
       renderEmdQuestions();
+    }
+
+    // --- CUSTOM EMD PROTOCOL MANAGER MODAL FUNCTIONS ---
+    function openEmdProtocolsModal() {
+      resetEmdEditorForm();
+      document.getElementById('emdProtocolsModal').style.display = 'flex';
+    }
+
+    function closeEmdProtocolsModal() {
+      document.getElementById('emdProtocolsModal').style.display = 'none';
+    }
+
+    function resetEmdEditorForm() {
+      document.getElementById('emdEditCodeInput').value = '';
+      document.getElementById('emdEditCodeInput').disabled = false;
+      document.getElementById('emdEditNameInput').value = '';
+      document.getElementById('emdEditDefaultTypeInput').value = '';
+      document.getElementById('emdEditPaiInput').value = '';
+
+      const list = document.getElementById('emdCriteriaBuilderList');
+      list.innerHTML = '';
+      addEmdCriterionRow({ level: "DELTA", suffix: "D-1", label: "", alarmIdx: 1 });
+      addEmdCriterionRow({ level: "ALPHA", suffix: "A-1", label: "", alarmIdx: 0 });
+    }
+
+    function addEmdCriterionRow(preset = {}) {
+      const list = document.getElementById('emdCriteriaBuilderList');
+      const row = document.createElement('div');
+      row.className = 'emd-crit-builder-row';
+
+      const lvl = preset.level || 'CHARLIE';
+      const suf = preset.suffix || '';
+      const lbl = (preset.label || '').replace(/"/g, '&quot;');
+      const alm = preset.alarmIdx !== undefined ? preset.alarmIdx : 1;
+
+      row.innerHTML = `
+        <select class="emd-row-level" style="flex: 1.1;">
+          <option value="ALPHA" ${lvl === 'ALPHA' ? 'selected' : ''}>ALPHA</option>
+          <option value="BRAVO" ${lvl === 'BRAVO' ? 'selected' : ''}>BRAVO</option>
+          <option value="CHARLIE" ${lvl === 'CHARLIE' ? 'selected' : ''}>CHARLIE</option>
+          <option value="DELTA" ${lvl === 'DELTA' ? 'selected' : ''}>DELTA</option>
+          <option value="ECHO" ${lvl === 'ECHO' ? 'selected' : ''}>ECHO</option>
+        </select>
+        <input type="text" class="emd-row-suffix" value="${suf}" placeholder="Suffix (e.g. D-1)" style="flex: 0.9;">
+        <input type="text" class="emd-row-label" value="${lbl}" placeholder="Clinical condition / triage question..." style="flex: 3;">
+        <select class="emd-row-alarm" style="flex: 1.2;" title="Recommended Alarm Level">
+          <option value="0" ${alm == 0 ? 'selected' : ''}>1st Alarm (0)</option>
+          <option value="1" ${alm == 1 ? 'selected' : ''}>2nd Alarm (1)</option>
+          <option value="2" ${alm == 2 ? 'selected' : ''}>3rd Alarm (2)</option>
+          <option value="3" ${alm == 3 ? 'selected' : ''}>4th Alarm (3)</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="btn-action-sm btn-delete-sm" style="padding: 8px 10px;">×</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function saveCustomEmdProtocol() {
+      const rawCode = document.getElementById('emdEditCodeInput').value.trim().replace(/[.#$/\[\]]/g, '_');
+      const name = document.getElementById('emdEditNameInput').value.trim();
+      const defaultCallType = document.getElementById('emdEditDefaultTypeInput').value.trim() || 'Medical Emergency';
+      const pai = document.getElementById('emdEditPaiInput').value.trim();
+
+      if (!rawCode || !name) {
+        alert("Please enter both a Protocol Number/ID and a Chief Complaint Title.");
+        return;
+      }
+
+      const rows = document.querySelectorAll('#emdCriteriaBuilderList .emd-crit-builder-row');
+      const criteria = [];
+
+      rows.forEach((r, idx) => {
+        const level = r.querySelector('.emd-row-level').value;
+        const suffix = r.querySelector('.emd-row-suffix').value.trim() || `${level[0]}-${idx + 1}`;
+        const label = r.querySelector('.emd-row-label').value.trim();
+        const alarmIdx = parseInt(r.querySelector('.emd-row-alarm').value) || 0;
+
+        if (label) {
+          criteria.push({
+            id: `${rawCode}_${suffix.replace(/[^a-zA-Z0-9]/g, '')}_${idx}`,
+            level,
+            suffix,
+            label,
+            alarmIdx
+          });
+        }
+      });
+
+      if (criteria.length === 0) {
+        alert("Please add at least one determinant criterion with a description.");
+        return;
+      }
+
+      db.ref(`emdProtocols/${rawCode}`).set({
+        name,
+        defaultCallType,
+        pai,
+        criteria,
+        updatedAt: Date.now()
+      });
+
+      resetEmdEditorForm();
+      alert(`EMD Protocol "${name}" saved to Firebase!`);
+    }
+
+    function editCustomEmdProtocol(code) {
+      const proto = loadedEmdProtocols[code];
+      if (!proto) return;
+
+      document.getElementById('emdEditCodeInput').value = code;
+      document.getElementById('emdEditCodeInput').disabled = true;
+      document.getElementById('emdEditNameInput').value = proto.name;
+      document.getElementById('emdEditDefaultTypeInput').value = proto.defaultCallType || '';
+      document.getElementById('emdEditPaiInput').value = proto.pai || '';
+
+      const list = document.getElementById('emdCriteriaBuilderList');
+      list.innerHTML = '';
+      (proto.criteria || []).forEach(c => addEmdCriterionRow(c));
+    }
+
+    function deleteCustomEmdProtocol(code) {
+      if (confirm(`Delete EMD Protocol ${code}?`)) {
+        db.ref(`emdProtocols/${code}`).remove();
+      }
+    }
+
+    function renderConfiguredEmdProtocolsList() {
+      const container = document.getElementById('configuredEmdProtocolsList');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const codes = Object.keys(loadedEmdProtocols).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      if (codes.length === 0) {
+        container.innerHTML = '<em>No EMD protocols configured yet.</em>';
+        return;
+      }
+
+      codes.forEach(code => {
+        const p = loadedEmdProtocols[code];
+        const div = document.createElement('div');
+        div.style.padding = '8px 0';
+        div.style.borderBottom = '1px solid #222';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+
+        const codesPreview = (p.criteria || []).map(c => `${code}-${c.suffix}`).join(', ');
+        div.innerHTML = `
+          <div style="flex: 1; padding-right: 10px;">
+            <strong style="color:#3498db;">${p.name}</strong> <span style="font-size:11px; color:#f39c12;">→ ${p.defaultCallType}</span>
+            <div style="font-size:11px; color:#aaa; margin-top:2px;">Determinants: ${codesPreview}</div>
+          </div>
+          <div style="white-space: nowrap;">
+            <button onclick="editCustomEmdProtocol('${code}')" class="btn-action-sm btn-edit-sm">Edit</button>
+            <button onclick="deleteCustomEmdProtocol('${code}')" class="btn-action-sm btn-delete-sm">Delete</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
     }
 
     function getNormalizedCoords(rawCoords) {
@@ -1971,7 +2244,6 @@
 
     window.onload = function() {
       initCallTakingMap();
-      initEmdDropdown();
     };
 
     function initMap() {
