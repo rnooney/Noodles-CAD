@@ -137,42 +137,67 @@
       display: none;
     }
 
-    .emd-question-card {
-      background: #121820;
-      border: 1px solid #2c3e50;
+    /* SEQUENTIAL SINGLE-QUESTION STAGE */
+    .emd-single-q-stage {
+      background: #10161d;
+      border: 1px solid #2980b9;
+      border-left: 5px solid #3498db;
       border-radius: 6px;
-      padding: 14px;
-      margin-bottom: 10px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .emd-q-prompt-text {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      margin: 10px 0 14px 0;
+      line-height: 1.4;
+    }
+    .emd-yn-group-lg {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 12px;
+      margin-top: 14px;
     }
-    .emd-question-card.answered-yes {
-      border-color: #e63946;
-      background: #241416;
+    .btn-yn-lg {
+      flex: 1;
+      padding: 14px 18px;
+      font-size: 15px;
+      border-radius: 5px;
+      border: 2px solid #444;
+      background: #1e242b;
+      color: #ddd;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.15s;
     }
-    .emd-question-card.answered-no {
-      border-color: #27ae60;
-      background: #121e17;
-    }
-    .emd-yn-group {
+    .btn-yn-lg:hover { border-color: #888; }
+    .btn-yn-lg.selected-yes { background: #e63946; color: #fff; border-color: #ff6b6b; }
+    .btn-yn-lg.selected-no { background: #27ae60; color: #fff; border-color: #2ecc71; }
+    .btn-yn-lg.selected-unk { background: #7f8c8d; color: #fff; border-color: #bdc3c7; }
+
+    .emd-history-strip {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn-yn {
-      padding: 6px 14px;
-      font-size: 12px;
+      background: #0d1117;
+      border: 1px solid #26303c;
+      padding: 10px;
       border-radius: 4px;
-      border: 1px solid #555;
-      background: #222;
+      margin-bottom: 14px;
+    }
+    .emd-hist-chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: #1c242e;
+      border: 1px solid #364556;
       color: #ccc;
       cursor: pointer;
     }
-    .btn-yn.selected-yes { background: #e63946; color: #fff; border-color: #ff6b6b; }
-    .btn-yn.selected-no { background: #27ae60; color: #fff; border-color: #2ecc71; }
-    .btn-yn.selected-unk { background: #7f8c8d; color: #fff; border-color: #95a5a6; }
+    .emd-hist-chip.active-q { border-color: #3498db; background: #1a334d; color: #fff; font-weight: bold; }
+    .emd-hist-chip.ans-YES { border-color: #e63946; color: #ff8787; }
+    .emd-hist-chip.ans-NO { border-color: #27ae60; color: #69db7c; }
+    .emd-hist-chip.ans-UNK { border-color: #7f8c8d; color: #adb5bd; }
 
     .emd-result-card {
       background: #0f161e;
@@ -209,6 +234,16 @@
       padding: 7px;
       font-size: 12px;
     }
+    .btn-order-sm {
+      background: #2c3e50;
+      color: #fff;
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+      border: 1px solid #455a64;
+      cursor: pointer;
+    }
+    .btn-order-sm:hover { background: #34495e; }
 
     /* INCIDENT CARDS */
     .incident-card { background: #2a2a2a; padding: 18px; margin-bottom: 14px; border-left: 6px solid #e63946; border-radius: 0 6px 6px 0; }
@@ -422,7 +457,7 @@
         <div>
           <strong style="color: #3498db; font-size: 15px;">Medical Dispatch Triage (EMD)</strong>
           <div id="emdLauncherSummary" style="font-size: 12px; color: #aaa; margin-top: 2px;">
-            No EMD triage completed for this call. Click "Open EMD Tool" to run guided protocol interrogation.
+            No EMD triage completed for this call. Click "Open EMD Tool" to run sequential protocol interrogation.
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -547,21 +582,21 @@
 
   </div>
 
-  <!-- INTERACTIVE MULTI-STEP EMD TRIAGE WIZARD MODAL -->
+  <!-- INTERACTIVE SEQUENTIAL EMD TRIAGE WIZARD MODAL -->
   <div class="modal-overlay" id="emdWizardModal">
     <div class="modal-content" style="max-width: 820px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <div>
-          <h2 style="margin: 0; color: #3498db;">EMD Protocol Interrogation & Determinant Tool</h2>
-          <small style="color: #888;">Guided Medical Priority Dispatch System (MPDS) Card Evaluator</small>
+          <h2 style="margin: 0; color: #3498db;">EMD Sequential Interrogation & Determinant Tool</h2>
+          <small style="color: #888;">Step-by-Step Medical Priority Dispatch System (MPDS) Card Evaluator</small>
         </div>
         <button type="button" onclick="closeEmdWizardModal()" style="background: #555;">Close Window</button>
       </div>
 
       <!-- STEP NAVIGATION PILLS -->
       <div class="emd-step-tabs">
-        <div class="emd-step-pill active" id="emdStepPill1" onclick="goToEmdWizardStep(1)">1. Case Entry & Chief Complaint</div>
-        <div class="emd-step-pill" id="emdStepPill2" onclick="goToEmdWizardStep(2)">2. Card Interrogation Questions</div>
+        <div class="emd-step-pill active" id="emdStepPill1" onclick="goToEmdWizardStep(1)">1. Case Entry & Initial Card</div>
+        <div class="emd-step-pill" id="emdStepPill2" onclick="goToEmdWizardStep(2)">2. Sequential Questions</div>
         <div class="emd-step-pill" id="emdStepPill3" onclick="goToEmdWizardStep(3)">3. Complete EMD Card & PAI</div>
       </div>
 
@@ -633,29 +668,31 @@
         </div>
 
         <button type="button" onclick="proceedToCardQuestions()" style="width: 100%; background: #2980b9; padding: 14px; font-size: 15px;">
-          Proceed to Card Interrogation Questions &rarr;
+          Begin Sequential Card Questions &rarr;
         </button>
       </div>
 
-      <!-- STEP 2: GUIDED PROTOCOL QUESTIONS -->
+      <!-- STEP 2: SEQUENTIAL ONE-AT-A-TIME PROTOCOL QUESTIONS -->
       <div id="emdWizardStep2" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
           <div>
-            <span class="section-title" style="margin-bottom:0;">Active Protocol Card:</span>
+            <span class="section-title" style="margin-bottom:0;">Active Card:</span>
             <strong id="wizActiveCardHeading" style="color: #f1c40f; font-size: 16px; margin-left: 6px;">None</strong>
           </div>
           <span id="wizLivePreviewBadge" class="emd-code-badge">EVALUATING...</span>
         </div>
 
-        <p style="font-size: 12px; color: #aaa; margin: 0 0 12px 0;">
-          Ask the caller each key question below. Answering <strong>YES</strong> to higher-acuity criteria or shunt triggers will automatically update the determinant or prompt a card change.
-        </p>
+        <!-- PROGRESS / JUMP STRIP FOR ALL QUESTIONS IN CARD -->
+        <div id="wizQuestionHistoryStrip" class="emd-history-strip"></div>
 
-        <div id="wizQuestionsList" style="max-height: 340px; overflow-y: auto; padding-right: 4px; margin-bottom: 15px;"></div>
+        <!-- ACTIVE SINGLE QUESTION STAGE -->
+        <div id="wizSingleQuestionStage" class="emd-single-q-stage"></div>
 
-        <div style="display: flex; gap: 10px;">
-          <button type="button" onclick="goToEmdWizardStep(1)" style="background: #444; flex: 1;">&larr; Back to Case Entry</button>
-          <button type="button" onclick="finalizeEmdCard()" style="background: #27ae60; flex: 2; font-size: 15px;">Generate Complete EMD Card &rarr;</button>
+        <!-- SEQUENTIAL NAVIGATION CONTROLS -->
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+          <button type="button" id="btnWizPrevQ" onclick="prevWizardQuestion()" style="background: #444; flex: 1;">&larr; Previous</button>
+          <button type="button" id="btnWizNextQ" onclick="nextWizardQuestion()" style="background: #2980b9; flex: 1;">Next Question &rarr;</button>
+          <button type="button" onclick="finalizeEmdCard()" style="background: #27ae60; flex: 1.5; font-size: 14px;">Complete EMD Card &rarr;</button>
         </div>
       </div>
 
@@ -675,12 +712,12 @@
 
   <!-- CUSTOM EMD PROTOCOL MANAGER MODAL -->
   <div class="modal-overlay" id="emdProtocolsModal">
-    <div class="modal-content" style="max-width: 920px;">
+    <div class="modal-content" style="max-width: 960px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <h2 style="margin: 0; color: #3498db;">Custom EMD Protocols, Determinant Codes & Default Call Types</h2>
+        <h2 style="margin: 0; color: #3498db;">Custom EMD Protocols, Question Sequence, Sub-Suffixes & Default Call Types</h2>
         <button onclick="closeEmdProtocolsModal()" style="background: #555;">Close Window</button>
       </div>
-      <p style="color:#aaa; font-size:13px; margin: 0 0 15px 0;">Configure EMD cards, triage questions, card-shunt rules, Pre-Arrival Instructions (DLS), and assign a <strong>Default Call Type</strong> for each individual determinant result.</p>
+      <p style="color:#aaa; font-size:13px; margin: 0 0 15px 0;">Configure EMD cards, reorder questions with <strong>▲ / ▼</strong>, assign determinant suffixes + sub-suffixes (e.g. <code>D-1</code> + <code>a</code> &rarr; <code>10-D-1a</code>), and set a <strong>Default Call Type</strong> for every EMD result.</p>
 
       <div style="background: #161b22; border: 1px solid #2c3e50; border-left: 4px solid #3498db; padding: 15px; border-radius: 4px; margin-bottom: 18px;">
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -699,14 +736,14 @@
         </div>
 
         <span class="section-title">Pre-Arrival Instructions (Dispatch Life Support / DLS)</span>
-        <textarea id="emdEditPaiInput" placeholder="Enter step-by-step caller instructions displayed on the completed EMD card..." style="height: 60px; margin-bottom: 12px; font-size: 13px;"></textarea>
+        <textarea id="emdEditPaiInput" placeholder="Enter step-by-step caller instructions displayed on the completed EMD card..." style="height: 58px; margin-bottom: 12px; font-size: 13px;"></textarea>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span class="section-title" style="color:#f1c40f; margin-bottom:0;">Card Questions, Determinant Codes & Per-Result Default Call Types:</span>
-          <button type="button" onclick="addEmdCriterionRow()" style="background: #27ae60; font-size: 12px; padding: 5px 12px;">+ Add Question / Determinant</button>
+          <span class="section-title" style="color:#f1c40f; margin-bottom:0;">Sequential Questions, Suffix + Sub-Suffix & Per-Result Default Call Types:</span>
+          <button type="button" onclick="addEmdCriterionRow()" style="background: #27ae60; font-size: 12px; padding: 5px 12px;">+ Add Question</button>
         </div>
 
-        <div id="emdCriteriaBuilderList" style="margin-bottom: 12px; max-height: 260px; overflow-y: auto;"></div>
+        <div id="emdCriteriaBuilderList" style="margin-bottom: 12px; max-height: 280px; overflow-y: auto;"></div>
 
         <div style="display: flex; gap: 10px;">
           <button type="button" onclick="saveCustomEmdProtocol()" style="background: #2980b9; flex: 2; padding: 12px; font-size: 14px;">Save EMD Protocol to Firebase</button>
@@ -1307,7 +1344,7 @@
     });
 
     // ========================================================
-    // --- FIREBASE-SYNCED EMD PROTOCOL ENGINE & WIZARD ---
+    // --- FIREBASE-SYNCED EMD PROTOCOL ENGINE & SEQUENTIAL WIZARD ---
     // ========================================================
     const DEFAULT_EMD_PROTOCOLS = {
       "01": {
@@ -1315,11 +1352,11 @@
         defaultCallType: "Medical - Abdominal Pain",
         pai: "Do not give anything to eat or drink. Keep patient in a comfortable position. Monitor breathing until EMS arrives.",
         criteria: [
-          { level: "DELTA", suffix: "D-1", label: "Is the patient not alert or confused?", defaultCallType: "Abdominal Pain - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-1", label: "Does the patient have tearing/ripping back or flank pain (age >= 50)?", defaultCallType: "Abdominal Pain - ALS", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-2", label: "Has the patient fainted or nearly fainted?", defaultCallType: "Abdominal Pain - ALS", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-3", label: "Does the patient also have chest pain or upper abdominal pressure?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" },
-          { level: "ALPHA", suffix: "A-1", label: "Alert, breathing normally, no fainting or chest pain", defaultCallType: "Medical - Abdominal Pain", alarmIdx: 0, shuntTo: "" }
+          { level: "DELTA", suffix: "D-1", subSuffix: "", label: "Is the patient not alert or confused?", defaultCallType: "Abdominal Pain - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-1", subSuffix: "a", label: "Does the patient have tearing/ripping back or flank pain (age >= 50)?", defaultCallType: "Abdominal Pain - ALS", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-2", subSuffix: "", label: "Has the patient fainted or nearly fainted?", defaultCallType: "Abdominal Pain - ALS", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-3", subSuffix: "", label: "Does the patient also have chest pain or upper abdominal pressure?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" },
+          { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Alert, breathing normally, no fainting or chest pain", defaultCallType: "Medical - Abdominal Pain", alarmIdx: 0, shuntTo: "" }
         ]
       },
       "06": {
@@ -1327,11 +1364,11 @@
         defaultCallType: "Difficulty Breathing",
         pai: "Allow patient to sit upright (position of comfort). Loosen tight clothing. Have rescue inhaler ready if prescribed.",
         criteria: [
-          { level: "ECHO", suffix: "E-1", label: "Is the patient having ineffective or agonal (gasping) breathing?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
-          { level: "DELTA", suffix: "D-1", label: "Is the patient not alert or unable to speak full sentences?", defaultCallType: "Difficulty Breathing - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "DELTA", suffix: "D-2", label: "Is the patient clammy, having cold sweats, or turning blue/gray?", defaultCallType: "Difficulty Breathing - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-1", label: "Does the patient have abnormal breathing with asthma, COPD, or CHF history?", defaultCallType: "Difficulty Breathing", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-2", label: "Does the patient also report chest pain or tightness?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" }
+          { level: "ECHO", suffix: "E-1", subSuffix: "", label: "Is the patient having ineffective or agonal (gasping) breathing?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
+          { level: "DELTA", suffix: "D-1", subSuffix: "a", label: "Is the patient not alert or unable to speak full sentences?", defaultCallType: "Difficulty Breathing - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "DELTA", suffix: "D-2", subSuffix: "", label: "Is the patient clammy, having cold sweats, or turning blue/gray?", defaultCallType: "Difficulty Breathing - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-1", subSuffix: "", label: "Does the patient have abnormal breathing with asthma, COPD, or CHF history?", defaultCallType: "Difficulty Breathing", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-2", subSuffix: "", label: "Does the patient also report chest pain or tightness?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" }
         ]
       },
       "09": {
@@ -1339,9 +1376,9 @@
         defaultCallType: "Cardiac Arrest",
         pai: "CRITICAL: Place patient flat on floor. Start Hands-Only CPR immediately (100-120 compressions/min, push hard & fast 2 inches deep). Send someone to retrieve an AED.",
         criteria: [
-          { level: "ECHO", suffix: "E-1", label: "Is the patient completely unresponsive and NOT breathing?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "" },
-          { level: "ECHO", suffix: "E-2", label: "Is the patient having occasional gasping (agonal) breaths?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "" },
-          { level: "BRAVO", suffix: "B-1", label: "Are there obvious signs of death (cold/stiff, rigor mortis, valid DNR on scene)?", defaultCallType: "DOA / Unattended Death", alarmIdx: 0, shuntTo: "" }
+          { level: "ECHO", suffix: "E-1", subSuffix: "", label: "Is the patient completely unresponsive and NOT breathing?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "" },
+          { level: "ECHO", suffix: "E-2", subSuffix: "", label: "Is the patient having occasional gasping (agonal) breaths?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "" },
+          { level: "BRAVO", suffix: "B-1", subSuffix: "a", label: "Are there obvious signs of death (cold/stiff, rigor mortis, valid DNR on scene)?", defaultCallType: "DOA / Unattended Death", alarmIdx: 0, shuntTo: "" }
         ]
       },
       "10": {
@@ -1349,12 +1386,12 @@
         defaultCallType: "Chest Pain",
         pai: "Have patient rest quietly. If not allergic, no bleeding, and alert, have them chew 1 adult (325mg) or 4 baby (81mg) aspirin.",
         criteria: [
-          { level: "ECHO", suffix: "E-1", label: "Has the patient stopped breathing or become completely unresponsive?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
-          { level: "DELTA", suffix: "D-1", label: "Is the patient not alert or showing altered mental status?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "DELTA", suffix: "D-2", label: "Is the patient having severe difficulty speaking between breaths?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "DELTA", suffix: "D-3", label: "Is the patient clammy or experiencing cold sweats?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-1", label: "Does the patient have abnormal breathing or prior heart attack/stent history?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "" },
-          { level: "ALPHA", suffix: "A-1", label: "Alert, breathing normally, age under 35 with no cardiac history", defaultCallType: "Chest Pain - BLS", alarmIdx: 0, shuntTo: "" }
+          { level: "ECHO", suffix: "E-1", subSuffix: "", label: "Has the patient stopped breathing or become completely unresponsive?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
+          { level: "DELTA", suffix: "D-1", subSuffix: "", label: "Is the patient not alert or showing altered mental status?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "DELTA", suffix: "D-2", subSuffix: "a", label: "Is the patient having severe difficulty speaking between breaths?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "DELTA", suffix: "D-3", subSuffix: "", label: "Is the patient clammy or experiencing cold sweats?", defaultCallType: "Chest Pain - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-1", subSuffix: "", label: "Does the patient have abnormal breathing or prior heart attack/stent history?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "" },
+          { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Alert, breathing normally, age under 35 with no cardiac history", defaultCallType: "Chest Pain - BLS", alarmIdx: 0, shuntTo: "" }
         ]
       },
       "17": {
@@ -1362,10 +1399,10 @@
         defaultCallType: "Fall Injury",
         pai: "Do not move the patient unless in immediate danger. Control any external bleeding with firm direct pressure.",
         criteria: [
-          { level: "DELTA", suffix: "D-1", label: "Was it an extreme fall (10 feet or more / 1+ story)?", defaultCallType: "Trauma / Fall - Critical", alarmIdx: 1, shuntTo: "" },
-          { level: "DELTA", suffix: "D-2", label: "Did the patient faint/collapse prior to falling (medical cause)?", defaultCallType: "Unconscious Person", alarmIdx: 1, shuntTo: "31" },
-          { level: "BRAVO", suffix: "B-1", label: "Is there injury to a hip, pelvis, neck/back, or uncontrolled bleeding?", defaultCallType: "Fall Injury", alarmIdx: 0, shuntTo: "" },
-          { level: "ALPHA", suffix: "A-1", label: "Minor extremity injury or public lift assist only, patient is alert", defaultCallType: "Lift Assist / Minor Fall", alarmIdx: 0, shuntTo: "" }
+          { level: "DELTA", suffix: "D-1", subSuffix: "a", label: "Was it an extreme fall (10 feet or more / 1+ story)?", defaultCallType: "Trauma / Fall - Critical", alarmIdx: 1, shuntTo: "" },
+          { level: "DELTA", suffix: "D-2", subSuffix: "", label: "Did the patient faint/collapse prior to falling (medical cause)?", defaultCallType: "Unconscious Person", alarmIdx: 1, shuntTo: "31" },
+          { level: "BRAVO", suffix: "B-1", subSuffix: "", label: "Is there injury to a hip, pelvis, neck/back, or uncontrolled bleeding?", defaultCallType: "Fall Injury", alarmIdx: 0, shuntTo: "" },
+          { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Minor extremity injury or public lift assist only, patient is alert", defaultCallType: "Lift Assist / Minor Fall", alarmIdx: 0, shuntTo: "" }
         ]
       },
       "29": {
@@ -1373,10 +1410,10 @@
         defaultCallType: "MVA",
         pai: "Advise caller to stay clear of roadway traffic. Do not move injured occupants unless vehicle is on fire or submerged.",
         criteria: [
-          { level: "DELTA", suffix: "D-1", label: "High-mechanism crash (rollover, ejection, pedestrian/motorcycle, high speed)?", defaultCallType: "MVA - High Mechanism", alarmIdx: 1, shuntTo: "" },
-          { level: "DELTA", suffix: "D-2", label: "Is anyone pinned or trapped inside a vehicle (extrication needed)?", defaultCallType: "MVA w/ Entrapment", alarmIdx: 1, shuntTo: "" },
-          { level: "BRAVO", suffix: "B-1", label: "Are injuries reported, status unknown, or airbags deployed?", defaultCallType: "MVA", alarmIdx: 0, shuntTo: "" },
-          { level: "ALPHA", suffix: "A-1", label: "Minor fender-bender, no injuries reported", defaultCallType: "MVA - Property Damage", alarmIdx: 0, shuntTo: "" }
+          { level: "DELTA", suffix: "D-1", subSuffix: "a", label: "High-mechanism crash (rollover, ejection, pedestrian/motorcycle, high speed)?", defaultCallType: "MVA - High Mechanism", alarmIdx: 1, shuntTo: "" },
+          { level: "DELTA", suffix: "D-2", subSuffix: "b", label: "Is anyone pinned or trapped inside a vehicle (extrication needed)?", defaultCallType: "MVA w/ Entrapment", alarmIdx: 1, shuntTo: "" },
+          { level: "BRAVO", suffix: "B-1", subSuffix: "", label: "Are injuries reported, status unknown, or airbags deployed?", defaultCallType: "MVA", alarmIdx: 0, shuntTo: "" },
+          { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Minor fender-bender, no injuries reported", defaultCallType: "MVA - Property Damage", alarmIdx: 0, shuntTo: "" }
         ]
       },
       "31": {
@@ -1384,10 +1421,10 @@
         defaultCallType: "Unconscious Person",
         pai: "Place patient flat on back (or recovery position on side if vomiting). Check airway and monitor breathing continuously.",
         criteria: [
-          { level: "ECHO", suffix: "E-1", label: "Is the patient NOT breathing or having ineffective agonal breaths?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
-          { level: "DELTA", suffix: "D-1", label: "Is the patient currently unconscious or unresponsive to verbal/pain stimuli?", defaultCallType: "Unconscious Person", alarmIdx: 1, shuntTo: "" },
-          { level: "CHARLIE", suffix: "C-1", label: "Is the patient now awake but complaining of chest pain?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" },
-          { level: "ALPHA", suffix: "A-1", label: "Single fainting episode, now completely alert and breathing normally", defaultCallType: "Syncope / Fainting", alarmIdx: 0, shuntTo: "" }
+          { level: "ECHO", suffix: "E-1", subSuffix: "", label: "Is the patient NOT breathing or having ineffective agonal breaths?", defaultCallType: "Cardiac Arrest", alarmIdx: 2, shuntTo: "09" },
+          { level: "DELTA", suffix: "D-1", subSuffix: "", label: "Is the patient currently unconscious or unresponsive to verbal/pain stimuli?", defaultCallType: "Unconscious Person", alarmIdx: 1, shuntTo: "" },
+          { level: "CHARLIE", suffix: "C-1", subSuffix: "", label: "Is the patient now awake but complaining of chest pain?", defaultCallType: "Chest Pain", alarmIdx: 1, shuntTo: "10" },
+          { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Single fainting episode, now completely alert and breathing normally", defaultCallType: "Syncope / Fainting", alarmIdx: 0, shuntTo: "" }
         ]
       }
     };
@@ -1397,9 +1434,17 @@
 
     // Wizard State
     let wizSelectedCode = "";
+    let wizCurrentQuestionIdx = 0;
     let wizQuestionAnswers = {}; // { critId: 'YES' | 'NO' | 'UNK' }
     let wizPendingShuntCode = null;
     let wizFinalCardData = null;
+
+    // Helper to build full code with optional sub-suffix (e.g., 10-D-2a)
+    function formatFullEmdCode(cardCode, suffix, subSuffix = '') {
+      const cleanSuf = (suffix || 'A-1').trim();
+      const cleanSub = (subSuffix || '').trim();
+      return `${cardCode}-${cleanSuf}${cleanSub}`;
+    }
 
     // Listen to Firebase emdProtocols
     db.ref('emdProtocols').on('value', (snapshot) => {
@@ -1422,6 +1467,7 @@
             id: c.id || `${code}_${idx}`,
             level: (c.level || 'ALPHA').toUpperCase(),
             suffix: c.suffix || 'A-1',
+            subSuffix: c.subSuffix || '',
             label: c.label || 'Standard Criteria',
             defaultCallType: c.defaultCallType || raw.defaultCallType || 'Medical Emergency',
             alarmIdx: parseInt(c.alarmIdx) || 0,
@@ -1485,6 +1531,7 @@
     function onWizardProtocolSelected() {
       wizSelectedCode = document.getElementById('wizProtocolSelect').value;
       wizQuestionAnswers = {};
+      wizCurrentQuestionIdx = 0;
       dismissEmdShunt();
       checkEntryVitalsShunt();
     }
@@ -1496,7 +1543,6 @@
 
       if (!code) return;
 
-      // Automatic card shunt detection on Case Entry vitals
       if ((breathing === 'NO' || breathing === 'AGONAL') && code !== '09' && loadedEmdProtocols['09']) {
         triggerEmdShuntPrompt('09', 'Patient is not breathing or has ineffective/agonal breathing. Shunt immediately to Card 09 (Cardiac/Respiratory Arrest).');
         return;
@@ -1532,7 +1578,8 @@
       wizSelectedCode = targetCode;
       document.getElementById('wizProtocolSelect').value = targetCode;
       wizQuestionAnswers = {};
-      renderWizardQuestions();
+      wizCurrentQuestionIdx = 0;
+      renderSequentialQuestionStage();
       goToEmdWizardStep(2);
     }
 
@@ -1543,43 +1590,84 @@
         return;
       }
       wizSelectedCode = code;
-      renderWizardQuestions();
+      wizCurrentQuestionIdx = 0;
+      renderSequentialQuestionStage();
       goToEmdWizardStep(2);
     }
 
-    function renderWizardQuestions() {
+    // --- SEQUENTIAL ONE-QUESTION-AT-A-TIME RENDERER ---
+    function renderSequentialQuestionStage() {
       const proto = loadedEmdProtocols[wizSelectedCode];
       if (!proto) return;
 
       document.getElementById('wizActiveCardHeading').innerText = proto.name;
-      const container = document.getElementById('wizQuestionsList');
-      container.innerHTML = '';
 
-      proto.criteria.forEach((crit, idx) => {
-        const ans = wizQuestionAnswers[crit.id] || '';
-        const card = document.createElement('div');
-        card.className = `emd-question-card ${ans === 'YES' ? 'answered-yes' : (ans === 'NO' ? 'answered-no' : '')}`;
+      const totalQ = proto.criteria.length;
+      if (totalQ === 0) {
+        document.getElementById('wizSingleQuestionStage').innerHTML = '<em>No questions configured for this card. Click Complete EMD Card below.</em>';
+        return;
+      }
 
-        const shuntHint = crit.shuntTo && loadedEmdProtocols[crit.shuntTo]
-          ? `<span style="color:#f39c12; font-size:11px; margin-left:6px;">[Shunts to Card ${crit.shuntTo}]</span>`
-          : '';
+      if (wizCurrentQuestionIdx < 0) wizCurrentQuestionIdx = 0;
+      if (wizCurrentQuestionIdx >= totalQ) wizCurrentQuestionIdx = totalQ - 1;
 
-        card.innerHTML = `
-          <div style="flex: 1;">
-            <div style="font-size: 11px; color: #888; margin-bottom: 3px;">
-              Question ${idx + 1} • Code <strong style="color:#f1c40f;">${wizSelectedCode}-${crit.suffix}</strong> (${crit.level})${shuntHint}
-            </div>
-            <div style="font-size: 14px; color: #fff;">${crit.label}</div>
-            <div style="font-size: 11px; color: #3498db; margin-top: 3px;">Default Call Type: ${crit.defaultCallType || proto.defaultCallType}</div>
-          </div>
-          <div class="emd-yn-group">
-            <button type="button" class="btn-yn ${ans === 'YES' ? 'selected-yes' : ''}" onclick="answerWizardQuestion('${crit.id}', 'YES')">YES</button>
-            <button type="button" class="btn-yn ${ans === 'NO' ? 'selected-no' : ''}" onclick="answerWizardQuestion('${crit.id}', 'NO')">NO</button>
-            <button type="button" class="btn-yn ${ans === 'UNK' ? 'selected-unk' : ''}" onclick="answerWizardQuestion('${crit.id}', 'UNK')">UNK</button>
-          </div>
-        `;
-        container.appendChild(card);
+      // Render progress & quick-jump chips
+      const strip = document.getElementById('wizQuestionHistoryStrip');
+      strip.innerHTML = '';
+      proto.criteria.forEach((c, idx) => {
+        const ans = wizQuestionAnswers[c.id];
+        const chip = document.createElement('span');
+        chip.className = `emd-hist-chip ${idx === wizCurrentQuestionIdx ? 'active-q' : ''} ${ans ? 'ans-' + ans : ''}`;
+        const codeStr = formatFullEmdCode(wizSelectedCode, c.suffix, c.subSuffix);
+        chip.innerText = `Q${idx + 1} (${codeStr})${ans ? ': ' + ans : ''}`;
+        chip.onclick = () => {
+          wizCurrentQuestionIdx = idx;
+          renderSequentialQuestionStage();
+        };
+        strip.appendChild(chip);
       });
+
+      // Render active single question
+      const crit = proto.criteria[wizCurrentQuestionIdx];
+      const ans = wizQuestionAnswers[crit.id] || '';
+      const fullCodeStr = formatFullEmdCode(wizSelectedCode, crit.suffix, crit.subSuffix);
+
+      const shuntHint = crit.shuntTo && loadedEmdProtocols[crit.shuntTo]
+        ? `<span style="background:#331e12; color:#f39c12; border:1px solid #e67e22; padding:2px 7px; border-radius:3px; font-size:11px; margin-left:8px;">Shunts &rarr; Card ${crit.shuntTo} on YES</span>`
+        : '';
+
+      const stage = document.getElementById('wizSingleQuestionStage');
+      stage.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:12px; color:#3498db; font-weight:bold; text-transform:uppercase;">
+            Question ${wizCurrentQuestionIdx + 1} of ${totalQ}
+          </span>
+          <div>
+            <span class="emd-code-badge emd-level-${crit.level}" style="font-size:12px; padding:3px 9px;">${fullCodeStr} (${crit.level})</span>
+            ${shuntHint}
+          </div>
+        </div>
+
+        <div class="emd-q-prompt-text">${crit.label}</div>
+
+        <div style="font-size:12px; color:#aaa;">
+          Mapped Default Call Type: <strong style="color:#2ecc71;">${crit.defaultCallType || proto.defaultCallType}</strong>
+        </div>
+
+        <div class="emd-yn-group-lg">
+          <button type="button" class="btn-yn-lg ${ans === 'YES' ? 'selected-yes' : ''}" onclick="answerSequentialQuestion('${crit.id}', 'YES')">YES</button>
+          <button type="button" class="btn-yn-lg ${ans === 'NO' ? 'selected-no' : ''}" onclick="answerSequentialQuestion('${crit.id}', 'NO')">NO</button>
+          <button type="button" class="btn-yn-lg ${ans === 'UNK' ? 'selected-unk' : ''}" onclick="answerSequentialQuestion('${crit.id}', 'UNK')">UNKNOWN</button>
+        </div>
+      `;
+
+      // Update Prev / Next button states
+      const prevBtn = document.getElementById('btnWizPrevQ');
+      const nextBtn = document.getElementById('btnWizNextQ');
+      if (prevBtn) prevBtn.disabled = (wizCurrentQuestionIdx === 0);
+      if (nextBtn) {
+        nextBtn.innerText = (wizCurrentQuestionIdx >= totalQ - 1) ? 'Finish Questions →' : 'Next Question →';
+      }
 
       const liveEval = computeWizardEvaluation();
       const previewBadge = document.getElementById('wizLivePreviewBadge');
@@ -1587,7 +1675,7 @@
       previewBadge.innerText = `${liveEval.fullCode} (${liveEval.level})`;
     }
 
-    function answerWizardQuestion(critId, answerVal) {
+    function answerSequentialQuestion(critId, answerVal) {
       wizQuestionAnswers[critId] = answerVal;
       const proto = loadedEmdProtocols[wizSelectedCode];
       const crit = proto ? proto.criteria.find(c => c.id === critId) : null;
@@ -1599,9 +1687,35 @@
           crit.shuntTo,
           `Positive answer ("${crit.label}") indicates ${targetProto.name}. Switch to Card ${crit.shuntTo}?`
         );
+        renderSequentialQuestionStage();
+        return;
       }
 
-      renderWizardQuestions();
+      // Advance to next question automatically if not on the last question
+      if (proto && wizCurrentQuestionIdx < proto.criteria.length - 1) {
+        wizCurrentQuestionIdx++;
+        renderSequentialQuestionStage();
+      } else {
+        renderSequentialQuestionStage();
+      }
+    }
+
+    function prevWizardQuestion() {
+      if (wizCurrentQuestionIdx > 0) {
+        wizCurrentQuestionIdx--;
+        renderSequentialQuestionStage();
+      }
+    }
+
+    function nextWizardQuestion() {
+      const proto = loadedEmdProtocols[wizSelectedCode];
+      if (!proto) return;
+      if (wizCurrentQuestionIdx < proto.criteria.length - 1) {
+        wizCurrentQuestionIdx++;
+        renderSequentialQuestionStage();
+      } else {
+        finalizeEmdCard();
+      }
     }
 
     function computeWizardEvaluation() {
@@ -1613,15 +1727,15 @@
       const gender = document.getElementById('wizPatientGender').value;
       const caller = document.getElementById('wizCallerType').value;
 
-      // Baseline lowest acuity criterion
       let winning = proto.criteria.length > 0
         ? proto.criteria[proto.criteria.length - 1]
-        : { level: "ALPHA", suffix: "A-1", label: "Standard evaluation", defaultCallType: proto.defaultCallType, alarmIdx: 0 };
+        : { level: "ALPHA", suffix: "A-1", subSuffix: "", label: "Standard evaluation", defaultCallType: proto.defaultCallType, alarmIdx: 0 };
 
       if (breathing === 'NO' || breathing === 'AGONAL') {
         winning = {
           level: "ECHO",
           suffix: "E-1",
+          subSuffix: "",
           label: "Not breathing / ineffective breathing override",
           defaultCallType: proto.defaultCallType,
           alarmIdx: 2
@@ -1630,6 +1744,7 @@
         winning = {
           level: "DELTA",
           suffix: "D-1",
+          subSuffix: "",
           label: "Unconscious / unresponsive override",
           defaultCallType: proto.defaultCallType,
           alarmIdx: 1
@@ -1646,11 +1761,11 @@
         }
       });
 
-      // Age rule for Chest Pain Card 10
       if (code === "10" && winning.level === "ALPHA" && !isNaN(age) && age >= 35) {
         winning = {
           level: "CHARLIE",
           suffix: "C-2",
+          subSuffix: "",
           label: "Chest pain patient age 35 or older",
           defaultCallType: winning.defaultCallType || proto.defaultCallType,
           alarmIdx: 1
@@ -1658,7 +1773,7 @@
       }
 
       const titlePart = proto.name.includes(' - ') ? proto.name.split(' - ')[1] : proto.name;
-      const fullCode = `${code}-${winning.suffix}`;
+      const fullCode = formatFullEmdCode(code, winning.suffix, winning.subSuffix);
 
       return {
         protocolCode: code,
@@ -1725,7 +1840,6 @@
       if (!wizFinalCardData) return;
       currentEmdEvaluation = wizFinalCardData;
 
-      // Update main Call Taking launcher badge & summary
       const badge = document.getElementById('emdCodeBadge');
       badge.className = `emd-code-badge emd-level-${currentEmdEvaluation.level}`;
       badge.innerText = `${currentEmdEvaluation.fullCode} (${currentEmdEvaluation.level})`;
@@ -1734,7 +1848,6 @@
       summaryEl.innerHTML = `<strong style="color:#fff;">${currentEmdEvaluation.protocolName}</strong> • ${currentEmdEvaluation.age} ${currentEmdEvaluation.gender} • ${currentEmdEvaluation.winningLabel}`;
       document.getElementById('btnClearAppliedEmd').style.display = 'inline-block';
 
-      // Auto-populate Call Type using the per-result defaultCallType
       const typeInput = document.getElementById('incidentType');
       const targetDefaultType = currentEmdEvaluation.defaultCallType || 'Medical Emergency';
       const exactMatch = loadedCallTypes.find(ct => ct.name.toLowerCase() === targetDefaultType.toLowerCase());
@@ -1755,6 +1868,7 @@
     function clearAppliedEmd() {
       currentEmdEvaluation = null;
       wizSelectedCode = "";
+      wizCurrentQuestionIdx = 0;
       wizQuestionAnswers = {};
       wizFinalCardData = null;
 
@@ -1765,7 +1879,7 @@
       }
       const summaryEl = document.getElementById('emdLauncherSummary');
       if (summaryEl) {
-        summaryEl.innerText = 'No EMD triage completed for this call. Click "Open EMD Tool" to run guided protocol interrogation.';
+        summaryEl.innerText = 'No EMD triage completed for this call. Click "Open EMD Tool" to run sequential protocol interrogation.';
       }
       const clearBtn = document.getElementById('btnClearAppliedEmd');
       if (clearBtn) clearBtn.style.display = 'none';
@@ -1797,8 +1911,18 @@
 
       const list = document.getElementById('emdCriteriaBuilderList');
       list.innerHTML = '';
-      addEmdCriterionRow({ level: "DELTA", suffix: "D-1", label: "", defaultCallType: "", alarmIdx: 1, shuntTo: "" });
-      addEmdCriterionRow({ level: "ALPHA", suffix: "A-1", label: "", defaultCallType: "", alarmIdx: 0, shuntTo: "" });
+      addEmdCriterionRow({ level: "DELTA", suffix: "D-1", subSuffix: "", label: "", defaultCallType: "", alarmIdx: 1, shuntTo: "" });
+      addEmdCriterionRow({ level: "ALPHA", suffix: "A-1", subSuffix: "", label: "", defaultCallType: "", alarmIdx: 0, shuntTo: "" });
+    }
+
+    function moveEmdCriterionRow(btnEl, direction) {
+      const row = btnEl.closest('.emd-crit-builder-row');
+      if (!row) return;
+      if (direction === -1 && row.previousElementSibling) {
+        row.parentNode.insertBefore(row, row.previousElementSibling);
+      } else if (direction === 1 && row.nextElementSibling) {
+        row.parentNode.insertBefore(row.nextElementSibling, row);
+      }
     }
 
     function addEmdCriterionRow(preset = {}) {
@@ -1808,40 +1932,44 @@
 
       const lvl = preset.level || 'CHARLIE';
       const suf = preset.suffix || '';
+      const subSuf = preset.subSuffix || '';
       const lbl = (preset.label || '').replace(/"/g, '&quot;');
       const defType = (preset.defaultCallType || '').replace(/"/g, '&quot;');
       const alm = preset.alarmIdx !== undefined ? preset.alarmIdx : 1;
       const shunt = preset.shuntTo || '';
 
-      // Build shunt card options
       let shuntOptions = '<option value="">No Shunt</option>';
       Object.keys(loadedEmdProtocols).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach(c => {
         shuntOptions += `<option value="${c}" ${shunt === c ? 'selected' : ''}>Shunt &rarr; ${c}</option>`;
       });
 
-      // Build datalist options for configured CAD call types
       const datalistId = `ctList_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
       const datalistHtml = `<datalist id="${datalistId}">${loadedCallTypes.map(ct => `<option value="${ct.name.replace(/"/g, '&quot;')}">`).join('')}</datalist>`;
 
       row.innerHTML = `
-        <select class="emd-row-level" style="flex: 0.9; min-width: 90px;" title="Acuity Level">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <button type="button" class="btn-order-sm" onclick="moveEmdCriterionRow(this, -1)" title="Move question up">▲</button>
+          <button type="button" class="btn-order-sm" onclick="moveEmdCriterionRow(this, 1)" title="Move question down">▼</button>
+        </div>
+        <select class="emd-row-level" style="flex: 0.85; min-width: 85px;" title="Acuity Level">
           <option value="ALPHA" ${lvl === 'ALPHA' ? 'selected' : ''}>ALPHA</option>
           <option value="BRAVO" ${lvl === 'BRAVO' ? 'selected' : ''}>BRAVO</option>
           <option value="CHARLIE" ${lvl === 'CHARLIE' ? 'selected' : ''}>CHARLIE</option>
           <option value="DELTA" ${lvl === 'DELTA' ? 'selected' : ''}>DELTA</option>
           <option value="ECHO" ${lvl === 'ECHO' ? 'selected' : ''}>ECHO</option>
         </select>
-        <input type="text" class="emd-row-suffix" value="${suf}" placeholder="Suffix (D-1)" style="flex: 0.7; min-width: 65px;" title="Determinant Suffix">
-        <input type="text" class="emd-row-label" value="${lbl}" placeholder="Key triage question / criteria..." style="flex: 2.4; min-width: 180px;" title="Triage Question">
-        <input type="text" list="${datalistId}" class="emd-row-calltype" value="${defType}" placeholder="Default Call Type..." style="flex: 1.5; min-width: 130px;" title="Default CAD Call Type for this determinant">
+        <input type="text" class="emd-row-suffix" value="${suf}" placeholder="Suffix (D-1)" style="flex: 0.65; min-width: 60px;" title="Determinant Suffix">
+        <input type="text" class="emd-row-subsuffix" value="${subSuf}" placeholder="Sub (a,b)" style="flex: 0.55; min-width: 52px;" title="Optional Sub-Suffix (e.g. a, b, i)">
+        <input type="text" class="emd-row-label" value="${lbl}" placeholder="Sequential triage question..." style="flex: 2.3; min-width: 170px;" title="Triage Question">
+        <input type="text" list="${datalistId}" class="emd-row-calltype" value="${defType}" placeholder="Default Call Type..." style="flex: 1.4; min-width: 125px;" title="Default CAD Call Type for this determinant">
         ${datalistHtml}
-        <select class="emd-row-alarm" style="flex: 1; min-width: 105px;" title="Recommended Alarm Level">
+        <select class="emd-row-alarm" style="flex: 0.95; min-width: 100px;" title="Recommended Alarm Level">
           <option value="0" ${alm == 0 ? 'selected' : ''}>1st Alarm (0)</option>
           <option value="1" ${alm == 1 ? 'selected' : ''}>2nd Alarm (1)</option>
           <option value="2" ${alm == 2 ? 'selected' : ''}>3rd Alarm (2)</option>
           <option value="3" ${alm == 3 ? 'selected' : ''}>4th Alarm (3)</option>
         </select>
-        <select class="emd-row-shunt" style="flex: 1; min-width: 100px;" title="Optional Card Shunt on YES answer">
+        <select class="emd-row-shunt" style="flex: 0.95; min-width: 95px;" title="Optional Card Shunt on YES answer">
           ${shuntOptions}
         </select>
         <button type="button" onclick="this.parentElement.remove()" class="btn-action-sm btn-delete-sm" style="padding: 7px 10px;">×</button>
@@ -1866,6 +1994,7 @@
       rows.forEach((r, idx) => {
         const level = r.querySelector('.emd-row-level').value;
         const suffix = r.querySelector('.emd-row-suffix').value.trim() || `${level[0]}-${idx + 1}`;
+        const subSuffix = r.querySelector('.emd-row-subsuffix').value.trim();
         const label = r.querySelector('.emd-row-label').value.trim();
         const rowCallType = r.querySelector('.emd-row-calltype').value.trim() || fallbackCallType;
         const alarmIdx = parseInt(r.querySelector('.emd-row-alarm').value) || 0;
@@ -1873,9 +2002,10 @@
 
         if (label) {
           criteria.push({
-            id: `${rawCode}_${suffix.replace(/[^a-zA-Z0-9]/g, '')}_${idx}`,
+            id: `${rawCode}_${suffix.replace(/[^a-zA-Z0-9]/g, '')}_${subSuffix.replace(/[^a-zA-Z0-9]/g, '')}_${idx}`,
             level,
             suffix,
+            subSuffix,
             label,
             defaultCallType: rowCallType,
             alarmIdx,
@@ -1943,11 +2073,11 @@
         div.style.justifyContent = 'space-between';
         div.style.alignItems = 'center';
 
-        const codesPreview = (p.criteria || []).map(c => `${code}-${c.suffix} (${c.defaultCallType || p.defaultCallType})`).join(', ');
+        const codesPreview = (p.criteria || []).map(c => `${formatFullEmdCode(code, c.suffix, c.subSuffix)} (${c.defaultCallType || p.defaultCallType})`).join(', ');
         div.innerHTML = `
           <div style="flex: 1; padding-right: 10px;">
             <strong style="color:#3498db;">${p.name}</strong>
-            <div style="font-size:11px; color:#aaa; margin-top:2px;">Results: ${codesPreview}</div>
+            <div style="font-size:11px; color:#aaa; margin-top:2px;">Sequence: ${codesPreview}</div>
           </div>
           <div style="white-space: nowrap;">
             <button onclick="editCustomEmdProtocol('${code}')" class="btn-action-sm btn-edit-sm">Edit</button>
