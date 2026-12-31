@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>CAD - Unit MDT Console</title>
-  
+
   <!-- Responsive Scaling & PWA App Mode -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,14 +18,14 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111; color: #fff; margin: 0; padding: 15px; }
     .container { width: 95%; max-width: 1400px; margin: 0 auto; background: #1e1e1e; padding: 25px; border-radius: 8px; border: 1px solid #333; }
-    
+
     /* LOGIN SCREEN */
     #loginScreen { background: #1a1a1a; padding: 30px; border-radius: 8px; border: 1px solid #444; max-width: 650px; margin: 40px auto; }
     .unit-selector-list { background: #2a2a2a; border: 1px solid #444; max-height: 180px; overflow-y: auto; border-radius: 4px; margin-bottom: 15px; -webkit-overflow-scrolling: touch; }
     .unit-select-item { padding: 12px 16px; border-bottom: 1px solid #333; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .unit-select-item:hover { background: #3a3a3a; }
     .unit-select-item.selected { background: #e63946; font-weight: bold; }
-    
+
     input[type="text"], input[type="password"] { padding: 12px; font-size: 15px; background: #2a2a2a; color: #fff; border: 1px solid #444; width: 100%; border-radius: 4px; margin-bottom: 15px; }
     .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; background: #2a2a2a; padding: 15px; border-radius: 4px; margin-bottom: 15px; max-height: 180px; overflow-y: auto; border: 1px solid #333; -webkit-overflow-scrolling: touch; }
     .role-grid label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
@@ -34,7 +34,7 @@
     /* STATUS BAR (DESKTOP DEFAULT) */
     .status-bar { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; background: #141414; padding: 12px; border-radius: 6px; border: 1px solid #333; }
     .btn-status { flex: 1; padding: 16px 6px; font-size: 13px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; text-transform: uppercase; white-space: nowrap; text-align: center; }
-    
+
     .btn-oos { background: #7f8c8d; color: #fff; }
     .btn-oncall { background: #8e44ad; color: #fff; }
     .btn-quarters { background: #2980b9; color: #fff; }
@@ -56,7 +56,7 @@
     .call-box { background: #2a2a2a; padding: 18px; border-left: 6px solid #7f8c8d; margin-bottom: 14px; border-radius: 0 6px 6px 0; }
     .call-box.assigned { border-left-color: #e74c3c; background: #2d1e1e; }
     .call-box.pending { border-left-color: #f1c40f; }
-    
+
     .unit-row { display: flex; flex-direction: column; padding: 12px; margin: 8px 0; background: #2a2a2a; border-radius: 4px; }
     .unit-header { display: flex; justify-content: space-between; align-items: center; }
     .tag { background: #333; border: 1px solid #555; padding: 3px 8px; border-radius: 3px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; display: inline-block; }
@@ -67,7 +67,7 @@
 
     .section-title { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
     .badge { font-size: 15px; color: #2ecc71; font-weight: bold; float: right; background: #0a0a0a; padding: 6px 12px; border-radius: 4px; border: 1px solid #333; }
-    
+
     /* MULTI-RADIO & ALARM BADGE DISPLAY */
     .radio-box { background: #16a085; color: #fff; padding: 6px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; margin: 4px 6px 4px 0; display: inline-block; border: 1px solid #1abc9c; }
     .box-badge { background: #8e44ad; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 12px; margin-left: 6px; display: inline-block; }
@@ -141,7 +141,7 @@
 
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
     .modal-content { background: #1e1e1e; width: 92%; max-width: 750px; padding: 25px; border-radius: 8px; border: 1px solid #444; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    
+
     button { padding: 10px 16px; background: #e63946; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
     .btn-self-dispatch { background: #f39c12; color: #000; font-size: 12px; margin-left: 8px; }
     .btn-self-dispatch:hover { background: #e67e22; color: #fff; }
@@ -176,7 +176,7 @@
       <h2 style="color: #e63946; margin: 0; font-size: 20px;">MDT Terminal Authentication</h2>
       <button onclick="openSoundSettingsModal()" style="background:#16a085; font-size:12px; padding:6px 12px;">Audio</button>
     </div>
-    
+
     <div class="section-title">Select Existing Unit from Network</div>
     <input type="text" id="unitSearchInput" placeholder="Search active units by ID or Short ID..." oninput="filterUnitSelectorList(this.value)" style="margin-bottom: 8px; padding: 10px; font-size: 14px; background: #141414;">
 
@@ -215,10 +215,9 @@
     <button class="btn-login" onclick="loginMDT()">Login / Initialize MDT Console</button>
   </div>
 
-
   <!-- MAIN MDT INTERFACE -->
   <div class="container" id="mdtMainApp" style="display: none;">
-    
+
     <!-- TOP STATUS BAR -->
     <div class="status-bar">
       <button class="btn-status btn-oos" onclick="setStatus('OUT_OF_SERVICE')">Out of Service</button>
@@ -284,14 +283,14 @@
 
   </div>
 
-  <!-- EXPANDED SOUND PREFERENCES MODAL -->
+  <!-- EXPANDED SOUND PREFERENCES MODAL (SINGLE DEDUPLICATED INSTANCE) -->
   <div class="modal-overlay" id="soundSettingsModal">
     <div class="modal-content" style="max-width: 700px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
         <h2 style="margin: 0; color: #16a085; font-size: 18px;">MDT Audio Alert Preferences</h2>
         <button onclick="closeSoundSettingsModal()" style="background: #555; padding: 6px 12px;">Close</button>
       </div>
-      
+
       <p style="color:#aaa; font-size:13px; margin: 0 0 15px 0;">Customize alert tones using your own audio files (.wav, .mp3, .ogg) or use the built-in emergency synthesizer.</p>
 
       <div class="sound-setting-row">
@@ -401,10 +400,17 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <script>
-    // --- EXPANDED CAD AUDIO ENGINE ---
+    // --- EXPANDED CAD AUDIO ENGINE (WITH QUOTA-SAFE STORAGE) ---
     const CADAudio = {
       ctx: null,
-      customSounds: JSON.parse(localStorage.getItem('cad_custom_sounds') || '{}'),
+      customSounds: (() => {
+        try {
+          return JSON.parse(localStorage.getItem('cad_custom_sounds') || '{}');
+        } catch (err) {
+          console.warn("Failed reading custom sounds from localStorage:", err);
+          return {};
+        }
+      })(),
 
       init() {
         if (!this.ctx) {
@@ -423,15 +429,11 @@
           const gain = this.ctx.createGain();
           osc.type = n.type || 'sine';
           osc.frequency.setValueAtTime(n.freq, now + (n.delay || 0));
-          if (n.endFreq) {
-            osc.frequency.linearRampToValueAtTime(n.endFreq, now + (n.delay || 0) + (n.dur || 0.15));
-          }
+          if (n.endFreq) osc.frequency.linearRampToValueAtTime(n.endFreq, now + (n.delay || 0) + (n.dur || 0.15));
           gain.gain.setValueAtTime(n.vol || 0.25, now + (n.delay || 0));
           gain.gain.exponentialRampToValueAtTime(0.001, now + (n.delay || 0) + (n.dur || 0.15));
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + (n.delay || 0));
-          osc.stop(now + (n.delay || 0) + (n.dur || 0.15));
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + (n.delay || 0)); osc.stop(now + (n.delay || 0) + (n.dur || 0.15));
         });
       },
 
@@ -440,124 +442,44 @@
         if (this.customSounds[soundKey]) {
           const audio = new Audio(this.customSounds[soundKey]);
           audio.play().catch(e => console.warn("Audio blocked:", e));
-        } else {
-          fallbackToneFn();
-        }
+        } else fallbackToneFn();
       },
 
-      // Unit MDT Alerts
-      playDispatchAlert() {
-        this.playCustomOrTone('DISPATCH_ALERT', () => {
-          this.playToneSeq([
-            { type: 'sawtooth', freq: 650, delay: 0, dur: 0.24, vol: 0.3 },
-            { type: 'sawtooth', freq: 850, delay: 0.25, dur: 0.24, vol: 0.3 },
-            { type: 'sawtooth', freq: 650, delay: 0.50, dur: 0.24, vol: 0.3 },
-            { type: 'sawtooth', freq: 850, delay: 0.75, dur: 0.32, vol: 0.3 }
-          ]);
-        });
-      },
-      playSelfDispatch() {
-        this.playCustomOrTone('SELF_DISPATCH', () => {
-          this.playToneSeq([
-            { type: 'triangle', freq: 523.25, delay: 0, dur: 0.12, vol: 0.25 },
-            { type: 'triangle', freq: 783.99, delay: 0.12, dur: 0.2, vol: 0.25 }
-          ]);
-        });
-      },
-
-      // Shared Tactical & Event Alerts
-      playUpgradeAlert() {
-        this.playCustomOrTone('UPGRADE_ALERT', () => {
-          this.playToneSeq([
-            { type: 'square', freq: 1100, delay: 0, dur: 0.08, vol: 0.22 },
-            { type: 'square', freq: 1100, delay: 0.12, dur: 0.08, vol: 0.22 },
-            { type: 'square', freq: 1100, delay: 0.24, dur: 0.08, vol: 0.22 },
-            { type: 'square', freq: 1100, delay: 0.36, dur: 0.1, vol: 0.22 }
-          ]);
-        });
-      },
-      playPriorityAlert() {
-        this.playCustomOrTone('PRIORITY_ALERT', () => {
-          this.playToneSeq([
-            { type: 'sawtooth', freq: 950, endFreq: 1350, delay: 0, dur: 0.22, vol: 0.3 },
-            { type: 'sawtooth', freq: 1350, endFreq: 950, delay: 0.24, dur: 0.22, vol: 0.3 },
-            { type: 'sawtooth', freq: 950, endFreq: 1350, delay: 0.48, dur: 0.24, vol: 0.3 }
-          ]);
-        });
-      },
-      playRadioChangeAlert() {
-        this.playCustomOrTone('RADIO_ALERT', () => {
-          this.playToneSeq([
-            { type: 'triangle', freq: 523.25, delay: 0, dur: 0.15, vol: 0.28 },
-            { type: 'triangle', freq: 659.25, delay: 0.15, dur: 0.25, vol: 0.28 }
-          ]);
-        });
-      },
-      playLocationUpdate() {
-        this.playCustomOrTone('LOCATION_UPDATE', () => {
-          this.playToneSeq([
-            { type: 'sine', freq: 740, delay: 0, dur: 0.1, vol: 0.25 },
-            { type: 'sine', freq: 987.77, delay: 0.12, dur: 0.16, vol: 0.25 }
-          ]);
-        });
-      },
-      playStatusClick() {
-        this.playCustomOrTone('UNIT_STATUS_CLICK', () => {
-          this.playToneSeq([
-            { type: 'sine', freq: 1200, delay: 0, dur: 0.06, vol: 0.15 }
-          ]);
-        });
-      },
-      playCallCleared() {
-        this.playCustomOrTone('CALL_CLEARED', () => {
-          this.playToneSeq([
-            { type: 'sine', freq: 659.25, delay: 0, dur: 0.14, vol: 0.22 },
-            { type: 'sine', freq: 523.25, delay: 0.15, dur: 0.25, vol: 0.22 }
-          ]);
-        });
-      },
-      playLogEntry() {
-        this.playCustomOrTone('LOG_ENTRY', () => {
-          this.playToneSeq([
-            { type: 'sine', freq: 900, delay: 0, dur: 0.05, vol: 0.12 }
-          ]);
-        });
-      },
+      playDispatchAlert() { this.playCustomOrTone('DISPATCH_ALERT', () => this.playToneSeq([{ type:'sawtooth', freq:650, delay:0, dur:0.24, vol:0.3 }, { type:'sawtooth', freq:850, delay:0.25, dur:0.24, vol:0.3 }, { type:'sawtooth', freq:650, delay:0.50, dur:0.24, vol:0.3 }, { type:'sawtooth', freq:850, delay:0.75, dur:0.32, vol:0.3 }])); },
+      playSelfDispatch() { this.playCustomOrTone('SELF_DISPATCH', () => this.playToneSeq([{ type:'triangle', freq:523.25, delay:0, dur:0.12, vol:0.25 }, { type:'triangle', freq:783.99, delay:0.12, dur:0.2, vol:0.25 }])); },
+      playUpgradeAlert() { this.playCustomOrTone('UPGRADE_ALERT', () => this.playToneSeq([0,0.12,0.24,0.36].map((d,i) => ({ type:'square', freq:1100, delay:d, dur:i===3?0.1:0.08, vol:0.22 })))); },
+      playPriorityAlert() { this.playCustomOrTone('PRIORITY_ALERT', () => this.playToneSeq([{ type:'sawtooth', freq:950, endFreq:1350, delay:0, dur:0.22, vol:0.3 }, { type:'sawtooth', freq:1350, endFreq:950, delay:0.24, dur:0.22, vol:0.3 }, { type:'sawtooth', freq:950, endFreq:1350, delay:0.48, dur:0.24, vol:0.3 }])); },
+      playRadioChangeAlert() { this.playCustomOrTone('RADIO_ALERT', () => this.playToneSeq([{ type:'triangle', freq:523.25, delay:0, dur:0.15, vol:0.28 }, { type:'triangle', freq:659.25, delay:0.15, dur:0.25, vol:0.28 }])); },
+      playLocationUpdate() { this.playCustomOrTone('LOCATION_UPDATE', () => this.playToneSeq([{ type:'sine', freq:740, delay:0, dur:0.1, vol:0.25 }, { type:'sine', freq:987.77, delay:0.12, dur:0.16, vol:0.25 }])); },
+      playStatusClick() { this.playCustomOrTone('UNIT_STATUS_CLICK', () => this.playToneSeq([{ type:'sine', freq:1200, delay:0, dur:0.06, vol:0.15 }])); },
+      playCallCleared() { this.playCustomOrTone('CALL_CLEARED', () => this.playToneSeq([{ type:'sine', freq:659.25, delay:0, dur:0.14, vol:0.22 }, { type:'sine', freq:523.25, delay:0.15, dur:0.25, vol:0.22 }])); },
+      playLogEntry() { this.playCustomOrTone('LOG_ENTRY', () => this.playToneSeq([{ type:'sine', freq:900, delay:0, dur:0.05, vol:0.12 }])); },
 
       setCustomSound(key, dataUrl) {
-        if (dataUrl) {
-          this.customSounds[key] = dataUrl;
-        } else {
-          delete this.customSounds[key];
+        const prev = this.customSounds[key];
+        if (dataUrl) this.customSounds[key] = dataUrl;
+        else delete this.customSounds[key];
+        try {
+          localStorage.setItem('cad_custom_sounds', JSON.stringify(this.customSounds));
+          return true;
+        } catch (err) {
+          if (prev) this.customSounds[key] = prev;
+          else delete this.customSounds[key];
+          alert("Audio file is too large for browser storage (QuotaExceededError). Try a smaller or compressed .mp3/.ogg file.");
+          return false;
         }
-        localStorage.setItem('cad_custom_sounds', JSON.stringify(this.customSounds));
       }
     };
 
     function uploadAudioFile(soundKey, inputEl) {
-      const file = inputEl.files[0];
-      if (!file) return;
+      const file = inputEl.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        CADAudio.setCustomSound(soundKey, e.target.result);
-        alert(`Custom sound for ${soundKey} saved!`);
-      };
+      reader.onload = (e) => { if (CADAudio.setCustomSound(soundKey, e.target.result)) alert(`Custom sound for ${soundKey} saved!`); };
       reader.readAsDataURL(file);
     }
-
-    function resetAudio(soundKey) {
-      CADAudio.setCustomSound(soundKey, null);
-      alert(`Reset ${soundKey} to default tone.`);
-    }
-
-    function openSoundSettingsModal() {
-      CADAudio.init();
-      document.getElementById('soundSettingsModal').style.display = 'flex';
-    }
-
-    function closeSoundSettingsModal() {
-      document.getElementById('soundSettingsModal').style.display = 'none';
-    }
+    function resetAudio(soundKey) { CADAudio.setCustomSound(soundKey, null); alert(`Reset ${soundKey} to default tone.`); }
+    function openSoundSettingsModal() { CADAudio.init(); document.getElementById('soundSettingsModal').style.display = 'flex'; }
+    function closeSoundSettingsModal() { document.getElementById('soundSettingsModal').style.display = 'none'; }
 
     const firebaseConfig = {
       apiKey: "AIzaSyD-MkETsFciYfRg6293b0E1rRveN9xk8lg",
@@ -572,44 +494,18 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    let activeUnit = "";
-    let shortUnitId = "";
-    let currentUnitStatus = "AVAILABLE";
-    let currentRoles = [];
-    let currentAssignedCallId = null;
-    let activeModalIncidentId = null;
-    let loadedIncidents = {};
-    let loadedAllUnitsMap = {};
-    let loadedStationsMap = {};
-    let loadedBoxAreas = {};
-    let loadedTraits = [];
-    let loadedEmdProtocols = {};
+    let activeUnit = "", shortUnitId = "", currentUnitStatus = "AVAILABLE", currentRoles = [];
+    let currentAssignedCallId = null, activeModalIncidentId = null;
+    let loadedIncidents = {}, loadedAllUnitsMap = {}, loadedStationsMap = {}, loadedBoxAreas = {}, loadedTraits = [], loadedEmdProtocols = {};
     let expandedUnitStacks = new Set();
-    
-    let defaultMapLat = null;
-    let defaultMapLng = null;
-    let defaultMapZoom = 12;
 
-    // Audio change tracking state
-    let previousAssignedCallId = null;
-    let previousRadioCount = 0;
-    let previousAlarmIndex = 0;
-    let previousAddress = null;
+    let defaultMapLat = null, defaultMapLng = null, defaultMapZoom = 12;
+    let previousAssignedCallId = null, previousRadioCount = 0, previousAlarmIndex = 0, previousAddress = null;
     let gpsWatchId = null;
-
     let map, gridOverlay, incidentMarkersLayer, stationMarkersLayer, unitAvlMarkersLayer, boxAreasLayer;
 
-    const redActiveIcon = L.divIcon({
-      className: 'custom-pin-red',
-      html: `<div style="background-color:#e63946; width:16px; height:16px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 8px rgba(230,57,70,0.8);"></div>`,
-      iconSize: [22, 22], iconAnchor: [11, 11]
-    });
-
-    const yellowPendingIcon = L.divIcon({
-      className: 'custom-pin-yellow',
-      html: `<div style="background-color:#f1c40f; width:16px; height:16px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 8px rgba(241,196,15,0.8);"></div>`,
-      iconSize: [22, 22], iconAnchor: [11, 11]
-    });
+    const redActiveIcon = L.divIcon({ className: 'custom-pin-red', html: `<div style="background-color:#e63946; width:16px; height:16px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 8px rgba(230,57,70,0.8);"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+    const yellowPendingIcon = L.divIcon({ className: 'custom-pin-yellow', html: `<div style="background-color:#f1c40f; width:16px; height:16px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 8px rgba(241,196,15,0.8);"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
 
     function getNormalizedCoords(rawCoords) {
       if (!rawCoords) return [];
@@ -623,9 +519,7 @@
     function getPolygonArea(coords) {
       if (!coords || coords.length < 3) return 0;
       let area = 0;
-      for (let i = 0, j = coords.length - 1; i < coords.length; j = i++) {
-        area += (coords[j][1] + coords[i][1]) * (coords[j][0] - coords[i][0]);
-      }
+      for (let i = 0, j = coords.length - 1; i < coords.length; j = i++) area += (coords[j][1] + coords[i][1]) * (coords[j][0] - coords[i][0]);
       return Math.abs(area / 2);
     }
 
@@ -637,7 +531,8 @@
 
     function extractEmdTriageSummary(inc) {
       if (!inc || !inc.logs) return null;
-      const emdEntry = Object.values(inc.logs).find(e => e && e.author === 'EMD SYSTEM');
+      const logs = Array.isArray(inc.logs) ? inc.logs : Object.values(inc.logs);
+      const emdEntry = logs.find(e => e && e.author === 'EMD SYSTEM');
       return emdEntry ? emdEntry.text : null;
     }
 
@@ -649,162 +544,103 @@
       return { protocolName: proto.name || `Protocol ${codePrefix}`, pai: proto.pai.trim() };
     }
 
-    db.ref('emdProtocols').on('value', (snapshot) => { loadedEmdProtocols = snapshot.val() || {}; renderIncidentViews(); });
+    db.ref('emdProtocols').on('value', (s) => { loadedEmdProtocols = s.val() || {}; renderIncidentViews(); });
 
-    db.ref('mapSettings/defaultView').on('value', (snapshot) => {
-      const view = snapshot.val();
-      if (view && view.lat && view.lng) {
-        const isFirst = (defaultMapLat === null);
-        defaultMapLat = parseFloat(view.lat); defaultMapLng = parseFloat(view.lng); defaultMapZoom = parseInt(view.zoom) || 12;
-        if (isFirst && map) map.setView([defaultMapLat, defaultMapLng], defaultMapZoom);
+    db.ref('mapSettings/defaultView').on('value', (s) => {
+      const v = s.val();
+      if (v && v.lat && v.lng) {
+        const first = defaultMapLat === null;
+        defaultMapLat = parseFloat(v.lat); defaultMapLng = parseFloat(v.lng); defaultMapZoom = parseInt(v.zoom) || 12;
+        if (first && map) map.setView([defaultMapLat, defaultMapLng], defaultMapZoom);
       } else if (defaultMapLat === null) { defaultMapLat = 35.7327; defaultMapLng = -78.8503; defaultMapZoom = 12; }
     });
 
     function revertUnitMapToDefault() { if (map && defaultMapLat !== null) map.setView([defaultMapLat, defaultMapLng], defaultMapZoom); }
 
-    function getUnitStatusColor(status) {
-      switch (status) {
-        case 'OUT_OF_SERVICE': return '#7f8c8d';
-        case 'ON_CALL': return '#8e44ad';
-        case 'AVAILABLE':
-        case 'IN_QUARTERS': return '#e63946';
-        case 'DISPATCHED':
-        case 'ENROUTE': return '#2ecc71';
-        case 'ONSCENE': return '#2980b9';
-        case 'TRANSPORTING':
-        case 'ARRIVED': return '#f1c40f';
-        default: return '#e63946';
-      }
+    function getUnitStatusColor(st) {
+      return { OUT_OF_SERVICE:'#7f8c8d', ON_CALL:'#8e44ad', AVAILABLE:'#e63946', IN_QUARTERS:'#e63946', DISPATCHED:'#2ecc71', ENROUTE:'#2ecc71', ONSCENE:'#2980b9', TRANSPORTING:'#f1c40f', ARRIVED:'#f1c40f' }[st] || '#e63946';
     }
 
     function createUnitBubbleIcon(shortId, status) {
-      const bg = getUnitStatusColor(status);
-      const textColor = (status === 'TRANSPORTING' || status === 'ARRIVED') ? '#000' : '#fff';
-      return L.divIcon({
-        className: 'unit-bubble-icon-container',
-        html: `<div class="unit-bubble-wrapper"><div class="unit-bubble-box" style="background-color:${bg}; color:${textColor};">${shortId}</div></div>`,
-        iconSize: [60, 26], iconAnchor: [30, 13]
-      });
+      const bg = getUnitStatusColor(status), tc = (status === 'TRANSPORTING' || status === 'ARRIVED') ? '#000' : '#fff';
+      return L.divIcon({ className: 'unit-bubble-icon-container', html: `<div class="unit-bubble-wrapper"><div class="unit-bubble-box" style="background:${bg}; color:${tc};">${shortId}</div></div>`, iconSize: [60, 26], iconAnchor: [30, 13] });
     }
 
-    function toggleUnitStackExpand(stackKey, event) {
-      if (event) { event.stopPropagation(); event.preventDefault(); }
-      if (expandedUnitStacks.has(stackKey)) expandedUnitStacks.delete(stackKey); else expandedUnitStacks.add(stackKey);
-      refreshMapLayers();
-    }
+    function toggleUnitStackExpand(key, e) { if (e) { e.stopPropagation(); e.preventDefault(); } if (expandedUnitStacks.has(key)) expandedUnitStacks.delete(key); else expandedUnitStacks.add(key); refreshMapLayers(); }
+    function formatAssignedShortIds(arr) { const a = Array.isArray(arr) ? arr : Object.values(arr || {}); return a.length ? a.map(id => loadedAllUnitsMap[id]?.shortId || id).join(', ') : '<em>None (Pending)</em>'; }
 
-    function formatAssignedShortIds(assignedUnitsArray) {
-      const arr = Array.isArray(assignedUnitsArray) ? assignedUnitsArray : (assignedUnitsArray ? Object.values(assignedUnitsArray) : []);
-      if (!arr.length) return '<em>None (Pending)</em>';
-      return arr.map(uId => (loadedAllUnitsMap[uId] && loadedAllUnitsMap[uId].shortId) ? loadedAllUnitsMap[uId].shortId : uId).join(', ');
-    }
-
-    db.ref('customRoles').on('value', (snapshot) => {
-      const data = snapshot.val() || {};
-      loadedTraits = Object.keys(data).map(k => ({ id: k, name: data[k].name, category: data[k].category || "10" }))
-        .sort((a, b) => a.category !== b.category ? parseInt(a.category) - parseInt(b.category) : a.name.localeCompare(b.name));
-      const grid = document.getElementById('mdtDynamicRoleGrid');
-      if (grid) grid.innerHTML = loadedTraits.map(t => `<label><input type="checkbox" class="role-tag" value="${t.name}"> ${t.name}</label>`).join('');
-      if (activeUnit && loadedAllUnitsMap[activeUnit] && loadedAllUnitsMap[activeUnit].roles) applyRoleCheckboxes(loadedAllUnitsMap[activeUnit].roles);
+    db.ref('customRoles').on('value', (s) => {
+      const d = s.val() || {};
+      loadedTraits = Object.keys(d).map(k => ({ id: k, name: d[k].name, category: d[k].category || "10" })).sort((a,b) => a.category !== b.category ? parseInt(a.category)-parseInt(b.category) : a.name.localeCompare(b.name));
+      const g = document.getElementById('mdtDynamicRoleGrid');
+      if (g) g.innerHTML = loadedTraits.map(t => `<label><input type="checkbox" class="role-tag" value="${t.name}"> ${t.name}</label>`).join('');
+      if (activeUnit && loadedAllUnitsMap[activeUnit]?.roles) applyRoleCheckboxes(loadedAllUnitsMap[activeUnit].roles);
     });
 
-    db.ref('units').on('value', (snapshot) => {
-      loadedAllUnitsMap = snapshot.val() || {};
-      filterUnitSelectorList(document.getElementById('unitSearchInput') ? document.getElementById('unitSearchInput').value : '');
+    db.ref('units').on('value', (s) => {
+      loadedAllUnitsMap = s.val() || {};
+      filterUnitSelectorList(document.getElementById('unitSearchInput')?.value || '');
       if (activeUnit && loadedAllUnitsMap[activeUnit]) { currentUnitStatus = loadedAllUnitsMap[activeUnit].status || "AVAILABLE"; updateHeaderBadge(); }
       renderUnitRoster(); renderIncidentViews(); refreshMapLayers();
     });
 
     function filterUnitSelectorList(q = '') {
-      const listEl = document.getElementById('existingUnitsList'); if (!listEl) return;
-      listEl.innerHTML = '';
-      const keys = Object.keys(loadedAllUnitsMap);
-      if (!keys.length) { listEl.innerHTML = '<div style="padding:12px; color:#888;">No units registered.</div>'; return; }
+      const el = document.getElementById('existingUnitsList'); if (!el) return;
+      const ks = Object.keys(loadedAllUnitsMap);
+      if (!ks.length) { el.innerHTML = '<div style="padding:12px; color:#888;">No units registered.</div>'; return; }
       const low = q.toLowerCase().trim();
-      const filtered = keys.filter(id => id.toLowerCase().includes(low) || (loadedAllUnitsMap[id].shortId || '').toLowerCase().includes(low));
-      if (!filtered.length) { listEl.innerHTML = '<div style="padding:12px; color:#888;">No matching units found.</div>'; return; }
+      const filtered = ks.filter(id => id.toLowerCase().includes(low) || (loadedAllUnitsMap[id].shortId || '').toLowerCase().includes(low));
+      if (!filtered.length) { el.innerHTML = '<div style="padding:12px; color:#888;">No matching units found.</div>'; return; }
+      el.innerHTML = '';
       filtered.forEach(unitId => {
-        const u = loadedAllUnitsMap[unitId];
-        const item = document.createElement('div'); item.className = 'unit-select-item';
+        const u = loadedAllUnitsMap[unitId], item = document.createElement('div'); item.className = 'unit-select-item';
         item.innerHTML = `<span><strong>${u.shortId ? unitId + ' (' + u.shortId + ')' : unitId}${u.password ? ' 🔒' : ''}</strong></span> <span style="font-size:12px; color:#aaa;">${u.status || 'AVAILABLE'}</span>`;
-        item.onclick = () => {
-          document.querySelectorAll('.unit-select-item').forEach(el => el.classList.remove('selected'));
-          item.classList.add('selected');
-          document.getElementById('unitIdInput').value = unitId;
-          document.getElementById('unitShortIdInput').value = u.shortId || '';
-          document.getElementById('unitLoginPasswordInput').value = '';
-          fetchUnitTraits(unitId);
-        };
-        listEl.appendChild(item);
+        item.onclick = () => { document.querySelectorAll('.unit-select-item').forEach(x => x.classList.remove('selected')); item.classList.add('selected'); document.getElementById('unitIdInput').value = unitId; document.getElementById('unitShortIdInput').value = u.shortId || ''; document.getElementById('unitLoginPasswordInput').value = ''; fetchUnitTraits(unitId); };
+        el.appendChild(item);
       });
     }
 
     db.ref('stations').on('value', (s) => { loadedStationsMap = s.val() || {}; refreshMapLayers(); });
     db.ref('boxAreas').on('value', (s) => { loadedBoxAreas = s.val() || {}; refreshMapLayers(); });
 
-    function updateHeaderBadge() {
-      const b = document.getElementById('loggedUnitBadge');
-      if (b && activeUnit) b.innerText = `${activeUnit}${shortUnitId ? ' (' + shortUnitId + ')' : ''} | ${currentUnitStatus.replace(/_/g, ' ')}`;
-    }
-
+    function updateHeaderBadge() { const b = document.getElementById('loggedUnitBadge'); if (b && activeUnit) b.innerText = `${activeUnit}${shortUnitId ? ' (' + shortUnitId + ')' : ''} | ${currentUnitStatus.replace(/_/g, ' ')}`; }
     function fetchUnitTraits(unitId) {
       if (!unitId.trim()) return;
-      db.ref('units/' + unitId.trim()).once('value', (snap) => {
-        const d = snap.val();
-        if (d) {
-          if (d.roles) applyRoleCheckboxes(d.roles);
-          document.getElementById('crossStaffedCheckbox').checked = d.staffingType === 'CROSS_STAFFED';
-          if (d.shortId) document.getElementById('unitShortIdInput').value = d.shortId;
-        }
+      db.ref('units/' + unitId.trim()).once('value', (s) => {
+        const d = s.val(); if (!d) return;
+        if (d.roles) applyRoleCheckboxes(d.roles);
+        document.getElementById('crossStaffedCheckbox').checked = d.staffingType === 'CROSS_STAFFED';
+        if (d.shortId) document.getElementById('unitShortIdInput').value = d.shortId;
       });
     }
-
-    function applyRoleCheckboxes(arr) {
-      const list = Array.isArray(arr) ? arr : Object.values(arr || {});
-      document.querySelectorAll('.role-tag').forEach(cb => { cb.checked = list.includes(cb.value); });
-    }
+    function applyRoleCheckboxes(arr) { const list = Array.isArray(arr) ? arr : Object.values(arr || {}); document.querySelectorAll('.role-tag').forEach(cb => { cb.checked = list.includes(cb.value); }); }
 
     function toggleGpsTracking() {
       const btn = document.getElementById('btnGpsToggle');
-      if (gpsWatchId !== null) {
-        navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null;
-        btn.innerText = "GPS AVL: OFF"; btn.style.background = "#333";
-      } else {
+      if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; btn.innerText = "GPS AVL: OFF"; btn.style.background = "#333"; }
+      else {
         if (!navigator.geolocation) { alert("Geolocation not supported."); return; }
         btn.innerText = "GPS AVL: ACQUIRING..."; btn.style.background = "#f39c12";
         gpsWatchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            btn.innerText = "GPS AVL: ACTIVE"; btn.style.background = "#27ae60";
-            if (activeUnit) {
-              db.ref(`units/${activeUnit}/location`).set({ lat: parseFloat(pos.coords.latitude.toFixed(5)), lng: parseFloat(pos.coords.longitude.toFixed(5)), type: 'LIVE_GPS_AVL', lastUpdated: Date.now() });
-              db.ref(`units/${activeUnit}/lastUpdated`).set(Date.now());
-            }
-          },
+          (pos) => { btn.innerText = "GPS AVL: ACTIVE"; btn.style.background = "#27ae60"; if (activeUnit) { db.ref(`units/${activeUnit}/location`).set({ lat: parseFloat(pos.coords.latitude.toFixed(5)), lng: parseFloat(pos.coords.longitude.toFixed(5)), type: 'LIVE_GPS_AVL', lastUpdated: Date.now() }); db.ref(`units/${activeUnit}/lastUpdated`).set(Date.now()); } },
           () => { btn.innerText = "GPS AVL: ERROR"; btn.style.background = "#c0392b"; navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; },
           { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
         );
       }
     }
 
-    window.onload = function() {
-      const saved = localStorage.getItem('cad_last_unit');
-      if (saved) { document.getElementById('unitIdInput').value = saved; fetchUnitTraits(saved); }
-    };
+    window.onload = () => { const saved = localStorage.getItem('cad_last_unit'); if (saved) { document.getElementById('unitIdInput').value = saved; fetchUnitTraits(saved); } };
 
     function loginMDT() {
-      const id = document.getElementById('unitIdInput').value.trim();
-      const sh = document.getElementById('unitShortIdInput').value.trim() || id;
-      const pw = document.getElementById('unitLoginPasswordInput').value.trim();
+      const id = document.getElementById('unitIdInput').value.trim(), sh = document.getElementById('unitShortIdInput').value.trim() || id, pw = document.getElementById('unitLoginPasswordInput').value.trim();
       if (!id) { alert("Select or enter a Unit Identifier."); return; }
       const ex = loadedAllUnitsMap[id];
       if (ex && ex.password && ex.password.trim() !== "" && pw !== ex.password.trim()) { alert("Incorrect password."); return; }
-      CADAudio.init();
-      activeUnit = id; shortUnitId = sh; localStorage.setItem('cad_last_unit', activeUnit);
+      CADAudio.init(); activeUnit = id; shortUnitId = sh; localStorage.setItem('cad_last_unit', activeUnit);
       currentRoles = Array.from(document.querySelectorAll('.role-tag:checked')).map(cb => cb.value);
       db.ref('units/' + activeUnit).update({ shortId: shortUnitId, roles: currentRoles, staffingType: document.getElementById('crossStaffedCheckbox').checked ? 'CROSS_STAFFED' : 'DEDICATED', lastUpdated: Date.now() });
       db.ref('units/' + activeUnit + '/status').once('value', (s) => { currentUnitStatus = s.val() || "AVAILABLE"; updateHeaderBadge(); });
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('mdtMainApp').style.display = 'block';
+      document.getElementById('loginScreen').style.display = 'none'; document.getElementById('mdtMainApp').style.display = 'block';
       renderIncidentViews();
     }
 
@@ -817,31 +653,19 @@
 
     function setStatus(status) {
       if (!activeUnit) return;
-      currentUnitStatus = status; updateHeaderBadge();
-      CADAudio.playStatusClick();
+      currentUnitStatus = status; updateHeaderBadge(); CADAudio.playStatusClick();
       db.ref('units/' + activeUnit).update({ status, roles: currentRoles, lastUpdated: Date.now() });
-      if (currentAssignedCallId) {
-        db.ref(`incidents/${currentAssignedCallId}/logs`).push({ author: shortUnitId || activeUnit, text: `Status updated to ${status.replace(/_/g, ' ')}`, timestamp: Date.now() });
-      }
+      if (currentAssignedCallId) db.ref(`incidents/${currentAssignedCallId}/logs`).push({ author: shortUnitId || activeUnit, text: `Status updated to ${status.replace(/_/g, ' ')}`, timestamp: Date.now() });
     }
 
     function initMap() {
       if (map) return;
       map = L.map('mdtMap').setView([defaultMapLat || 35.7327, defaultMapLng || -78.8503], defaultMapZoom);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
-      const GridLayer = L.GridLayer.extend({
-        createTile: function (coords) {
-          const tile = L.DomUtil.create('canvas', 'leaflet-tile'); const size = this.getTileSize(); tile.width = size.x; tile.height = size.y;
-          const ctx = tile.getContext('2d'); ctx.strokeStyle = 'rgba(230,57,70,0.35)'; ctx.strokeRect(0, 0, size.x, size.y);
-          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px monospace'; ctx.fillText(`GRID ${coords.x}:${coords.y}`, 6, 14);
-          return tile;
-        }
-      });
+      const GridLayer = L.GridLayer.extend({ createTile(coords) { const tile = document.createElement('canvas'); const s = this.getTileSize(); tile.width = s.x; tile.height = s.y; const ctx = tile.getContext('2d'); ctx.strokeStyle = 'rgba(230,57,70,0.35)'; ctx.strokeRect(0, 0, s.x, s.y); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px monospace'; ctx.fillText(`GRID ${coords.x}:${coords.y}`, 6, 14); return tile; } });
       gridOverlay = new GridLayer({ tileSize: 256 }).addTo(map);
-      incidentMarkersLayer = L.layerGroup().addTo(map);
-      stationMarkersLayer = L.layerGroup().addTo(map);
-      unitAvlMarkersLayer = L.layerGroup().addTo(map);
-      boxAreasLayer = L.layerGroup().addTo(map);
+      incidentMarkersLayer = L.layerGroup().addTo(map); stationMarkersLayer = L.layerGroup().addTo(map);
+      unitAvlMarkersLayer = L.layerGroup().addTo(map); boxAreasLayer = L.layerGroup().addTo(map);
       L.control.layers(null, { "Tactical Grid": gridOverlay, "Active Incidents": incidentMarkersLayer, "Stations": stationMarkersLayer, "Unit Positions / AVL": unitAvlMarkersLayer, "Box Areas / Districts": boxAreasLayer }, { collapsed: false }).addTo(map);
       map.on('zoomend', () => { expandedUnitStacks.clear(); refreshMapLayers(); });
       refreshMapLayers();
@@ -853,17 +677,15 @@
       Object.keys(loadedIncidents).forEach(id => {
         const inc = loadedIncidents[id];
         if (inc.lat && inc.lng) {
-          const isPend = inc.status === 'PENDING' || !(inc.assignedUnits && inc.assignedUnits.length);
+          const assigned = Array.isArray(inc.assignedUnits) ? inc.assignedUnits : Object.values(inc.assignedUnits || {});
+          const isPend = inc.status === 'PENDING' || !assigned.length;
           L.marker([inc.lat, inc.lng], { icon: isPend ? yellowPendingIcon : redActiveIcon })
-            .bindPopup(`<b>${inc.type}${inc.emdCode ? ' (' + inc.emdCode + ')' : ''}${inc.alarmTitle ? ' [' + inc.alarmTitle + ']' : ''}</b><br>${inc.address}<br>Assigned: ${formatAssignedShortIds(inc.assignedUnits)}`)
+            .bindPopup(`<b>${inc.type}${inc.emdCode ? ' (' + inc.emdCode + ')' : ''}${inc.alarmTitle ? ' [' + inc.alarmTitle + ']' : ''}</b><br>${inc.address}<br>Assigned: ${formatAssignedShortIds(assigned)}`)
             .addTo(incidentMarkersLayer);
         }
       });
       stationMarkersLayer.clearLayers();
-      Object.keys(loadedStationsMap).forEach(id => {
-        const st = loadedStationsMap[id];
-        if (st.lat && st.lng) L.marker([st.lat, st.lng]).bindPopup(`<b>Station: ${st.name}</b>`).addTo(stationMarkersLayer);
-      });
+      Object.keys(loadedStationsMap).forEach(id => { const st = loadedStationsMap[id]; if (st.lat && st.lng) L.marker([st.lat, st.lng]).bindPopup(`<b>Station: ${st.name}</b>`).addTo(stationMarkersLayer); });
 
       unitAvlMarkersLayer.clearLayers();
       const visible = [];
@@ -871,22 +693,16 @@
         const u = loadedAllUnitsMap[uId];
         if (u.location && u.location.lat && u.location.lng) {
           const lat = parseFloat(u.location.lat), lng = parseFloat(u.location.lng);
-          if (!isNaN(lat) && !isNaN(lng)) {
-            const pt = map.latLngToContainerPoint([lat, lng]);
-            visible.push({ id: uId, unit: u, lat, lng, px: pt.x, py: pt.y });
-          }
+          if (!isNaN(lat) && !isNaN(lng)) { const pt = map.latLngToContainerPoint([lat, lng]); visible.push({ id: uId, unit: u, lat, lng, px: pt.x, py: pt.y }); }
         }
       });
       visible.sort((a, b) => (a.unit.shortId || a.id).localeCompare(b.unit.shortId || b.id, undefined, { numeric: true }));
       const stacks = [], visited = new Set();
       for (let i = 0; i < visible.length; i++) {
         if (visited.has(i)) continue;
-        const group = [visible[i]]; visited.add(i);
-        for (let j = i + 1; j < visible.length; j++) {
-          if (visited.has(j)) continue;
-          if (Math.abs(visible[i].px - visible[j].px) <= 48 && Math.abs(visible[i].py - visible[j].py) <= 26) { group.push(visible[j]); visited.add(j); }
-        }
-        stacks.push(group);
+        const g = [visible[i]]; visited.add(i);
+        for (let j = i + 1; j < visible.length; j++) if (!visited.has(j) && Math.abs(visible[i].px - visible[j].px) <= 48 && Math.abs(visible[i].py - visible[j].py) <= 26) { g.push(visible[j]); visited.add(j); }
+        stacks.push(g);
       }
       stacks.forEach(group => {
         if (group.length === 1) {
@@ -895,38 +711,32 @@
         } else {
           const key = group.map(g => g.id).join('|'), col = group.length >= 4, exp = expandedUnitStacks.has(key);
           const toRender = (col && !exp) ? group.slice(0, 2) : group;
-          let html = toRender.map(it => { const bg = getUnitStatusColor(it.unit.status || 'AVAILABLE'); const tc = (it.unit.status === 'TRANSPORTING' || it.unit.status === 'ARRIVED') ? '#000' : '#fff'; return `<div class="unit-bubble-box" style="background:${bg}; color:${tc};">${it.unit.shortId || it.id}</div>`; }).join('');
+          let html = toRender.map(it => { const bg = getUnitStatusColor(it.unit.status || 'AVAILABLE'), tc = (it.unit.status === 'TRANSPORTING' || it.unit.status === 'ARRIVED') ? '#000' : '#fff'; return `<div class="unit-bubble-box" style="background:${bg}; color:${tc};">${it.unit.shortId || it.id}</div>`; }).join('');
           if (col && !exp) html += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${key.replace(/'/g,"\\'")}',event)">+${group.length - 2} more</div>`;
           else if (col && exp) html += `<div class="unit-stack-more-badge" onclick="toggleUnitStackExpand('${key.replace(/'/g,"\\'")}',event)">▲ Collapse</div>`;
-          const icon = L.divIcon({ className: 'unit-bubble-icon-container', html: `<div class="unit-stack-wrapper">${html}</div>`, iconSize: [72, (toRender.length + (col ? 1 : 0)) * 26], iconAnchor: [36, 13] });
-          L.marker([group[0].lat, group[0].lng], { icon, zIndexOffset: exp ? 1000 : 500 }).bindPopup(`<b>Stacked Units (${group.length})</b>`).addTo(unitAvlMarkersLayer);
+          L.marker([group[0].lat, group[0].lng], { icon: L.divIcon({ className: 'unit-bubble-icon-container', html: `<div class="unit-stack-wrapper">${html}</div>`, iconSize: [72, (toRender.length + (col ? 1 : 0)) * 26], iconAnchor: [36, 13] }), zIndexOffset: exp ? 1000 : 500 }).bindPopup(`<b>Stacked Units (${group.length})</b>`).addTo(unitAvlMarkersLayer);
         }
       });
 
       boxAreasLayer.clearLayers();
       Object.keys(loadedBoxAreas).sort((a, b) => {
         const pa = parseInt(loadedBoxAreas[a].priority) || 0, pb = parseInt(loadedBoxAreas[b].priority) || 0;
-        if (pa !== pb) return pa - pb;
-        return getPolygonArea(getNormalizedCoords(loadedBoxAreas[b].coordinates)) - getPolygonArea(getNormalizedCoords(loadedBoxAreas[a].coordinates));
+        return pa !== pb ? pa - pb : getPolygonArea(getNormalizedCoords(loadedBoxAreas[b].coordinates)) - getPolygonArea(getNormalizedCoords(loadedBoxAreas[a].coordinates));
       }).forEach(bId => {
         const box = loadedBoxAreas[bId], coords = getNormalizedCoords(box.coordinates);
         if (coords.length >= 3) L.polygon(coords, { color: box.color || '#8e44ad', fillColor: box.color || '#8e44ad', weight: 2, fillOpacity: 0.18 }).bindPopup(`<b>${box.name}</b>`).addTo(boxAreasLayer);
       });
     }
 
-    function handleMdtRosterSearch(q) {
-      const f = (q || '').toLowerCase().trim();
-      document.querySelectorAll('#mdtUnitRoster .unit-row').forEach(r => { r.style.display = (!f || r.innerText.toLowerCase().includes(f)) ? 'flex' : 'none'; });
-    }
-
+    function handleMdtRosterSearch(q) { const f = (q||'').toLowerCase().trim(); document.querySelectorAll('#mdtUnitRoster .unit-row').forEach(r => { r.style.display = (!f || r.innerText.toLowerCase().includes(f)) ? 'flex' : 'none'; }); }
     function renderUnitRoster() {
       const el = document.getElementById('mdtUnitRoster'); if (!el) return; el.innerHTML = '';
       const keys = Object.keys(loadedAllUnitsMap); if (!keys.length) { el.innerHTML = '<em>No active units logged in...</em>'; return; }
-      const cs = document.getElementById('mdtRosterSearchInput') ? document.getElementById('mdtRosterSearchInput').value.toLowerCase().trim() : '';
+      const cs = document.getElementById('mdtRosterSearchInput')?.value.toLowerCase().trim() || '';
       keys.forEach(uId => {
         const u = loadedAllUnitsMap[uId], roles = Array.isArray(u.roles) ? u.roles : Object.values(u.roles || {});
         const div = document.createElement('div'); div.className = 'unit-row';
-        div.innerHTML = `<div class="unit-header"><span><strong>${uId}${u.shortId ? ' [' + u.shortId + ']' : ''}${u.password ? ' 🔒' : ''}</strong>${u.assignedStationName ? '<br><small style="color:#aaa;">Station: ' + u.assignedStationName + '</small>' : ''}</span><span style="font-weight:bold; color:${getUnitStatusColor(u.status || 'AVAILABLE')}">${(u.status || 'AVAILABLE').replace(/_/g, ' ')}</span></div><div style="margin-top:4px;">${roles.map(r => `<span class="tag">${r}</span>`).join('')}</div>`;
+        div.innerHTML = `<div class="unit-header"><span><strong>${uId}${u.shortId?' ['+u.shortId+']':''}${u.password?' 🔒':''}</strong>${u.assignedStationName?'<br><small style="color:#aaa;">Station: '+u.assignedStationName+'</small>':''}</span><span style="font-weight:bold; color:${getUnitStatusColor(u.status||'AVAILABLE')}">${(u.status||'AVAILABLE').replace(/_/g,' ')}</span></div><div style="margin-top:4px;">${roles.map(r=>`<span class="tag">${r}</span>`).join('')}</div>`;
         if (cs) div.style.display = div.innerText.toLowerCase().includes(cs) ? 'flex' : 'none';
         el.appendChild(div);
       });
@@ -935,11 +745,9 @@
     db.ref('incidents').on('value', (s) => { loadedIncidents = s.val() || {}; renderIncidentViews(); refreshMapLayers(); });
 
     function renderIncidentViews() {
-      const allCallsList = document.getElementById('allCallsList');
-      const assignedCallContent = document.getElementById('assignedCallContent');
+      const allCallsList = document.getElementById('allCallsList'), assignedCallContent = document.getElementById('assignedCallContent');
       if (!allCallsList || !assignedCallContent) return;
       allCallsList.innerHTML = '';
-
       const keys = Object.keys(loadedIncidents);
       let myAssignedCall = null; currentAssignedCallId = null;
 
@@ -958,58 +766,39 @@
         if (isAssignedToMe) { myAssignedCall = inc; currentAssignedCallId = id; }
 
         const radios = Array.isArray(inc.radioChannels) ? inc.radioChannels : Object.values(inc.radioChannels || {});
-        const radioHTML = radios.length ? '<div style="margin-top:6px;"><strong>Radios:</strong> ' + radios.map(r => `<span class="radio-box">${r.name}${r.desc ? ' (' + r.desc + ')' : ''}</span>`).join(' ') + '</div>' : '';
-        const card = document.createElement('div'); card.className = `call-box ${isAssignedToMe ? 'assigned' : ''} ${isPending ? 'pending' : ''}`;
-        card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;"><h3 style="margin:0; color:${isAssignedToMe ? '#e74c3c' : (isPending ? '#f1c40f' : '#fff')}; font-size:16px;">${inc.type} ${buildEmdBadgeHtml(inc)} ${inc.alarmTitle ? '<span class="alarm-badge">' + inc.alarmTitle + '</span>' : ''} ${isAssignedToMe ? '(YOUR ASSIGNED CALL)' : (isPending ? '[PENDING]' : '')} ${inc.boxArea ? '<span class="box-badge">' + inc.boxArea + '</span>' : ''}</h3><div>${(!isAssignedToMe && activeUnit) ? `<button class="btn-self-dispatch" onclick="selfDispatchToCall('${id}')">Self Dispatch To Call</button>` : ''}<button style="background:#34495e; font-size:11px;" onclick="openUnitLogModal('${id}')">View Call Log</button></div></div><p style="margin:5px 0;"><strong>Location:</strong> ${inc.address}</p><p style="margin:5px 0;"><strong>Units Assigned:</strong> ${formatAssignedShortIds(assignedUnits)}</p>${radioHTML}`;
+        const radioHTML = radios.length ? '<div style="margin-top:6px;"><strong>Radios:</strong> ' + radios.map(r => `<span class="radio-box">${r.name}${r.desc?' ('+r.desc+')':''}</span>`).join(' ') + '</div>' : '';
+        const card = document.createElement('div'); card.className = `call-box ${isAssignedToMe?'assigned':''} ${isPending?'pending':''}`;
+        card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;"><h3 style="margin:0; color:${isAssignedToMe?'#e74c3c':(isPending?'#f1c40f':'#fff')}; font-size:16px;">${inc.type} ${buildEmdBadgeHtml(inc)} ${inc.alarmTitle?'<span class="alarm-badge">'+inc.alarmTitle+'</span>':''} ${isAssignedToMe?'(YOUR ASSIGNED CALL)':(isPending?'[PENDING]':'')} ${inc.boxArea?'<span class="box-badge">'+inc.boxArea+'</span>':''}</h3><div>${(!isAssignedToMe&&activeUnit)?`<button class="btn-self-dispatch" onclick="selfDispatchToCall('${id}')">Self Dispatch To Call</button>`:''}<button style="background:#34495e; font-size:11px;" onclick="openUnitLogModal('${id}')">View Call Log</button></div></div><p style="margin:5px 0;"><strong>Location:</strong> ${inc.address}</p><p style="margin:5px 0;"><strong>Units Assigned:</strong> ${formatAssignedShortIds(assignedUnits)}</p>${radioHTML}`;
         allCallsList.appendChild(card);
       });
 
       if (myAssignedCall) {
         const currentAlarmIdx = parseInt(myAssignedCall.alarmLevelIndex) || 0;
         const myRadios = Array.isArray(myAssignedCall.radioChannels) ? myAssignedCall.radioChannels : Object.values(myAssignedCall.radioChannels || {});
-
         if (currentAssignedCallId !== previousAssignedCallId && activeUnit) {
-          // Newly assigned call: trigger Priority Klaxon for Echo/Delta EMD, otherwise 2-tone dispatch pager
           const lvl = (myAssignedCall.emdLevel || '').toUpperCase();
-          if (lvl === 'ECHO' || lvl === 'DELTA') {
-            CADAudio.playPriorityAlert();
-          } else {
-            CADAudio.playDispatchAlert();
-          }
-          previousAssignedCallId = currentAssignedCallId;
-          previousAlarmIndex = currentAlarmIdx;
-          previousAddress = myAssignedCall.address;
-          previousRadioCount = myRadios.length;
+          if (lvl === 'ECHO' || lvl === 'DELTA') CADAudio.playPriorityAlert(); else CADAudio.playDispatchAlert();
+          previousAssignedCallId = currentAssignedCallId; previousAlarmIndex = currentAlarmIdx; previousAddress = myAssignedCall.address; previousRadioCount = myRadios.length;
         } else {
-          // Same call: check for escalations, radio updates, and address edits
-          if (currentAlarmIdx > previousAlarmIndex) {
-            CADAudio.playUpgradeAlert();
-          }
+          if (currentAlarmIdx > previousAlarmIndex) CADAudio.playUpgradeAlert();
           previousAlarmIndex = currentAlarmIdx;
-
-          if (previousAddress && myAssignedCall.address !== previousAddress) {
-            CADAudio.playLocationUpdate();
-          }
+          if (previousAddress && myAssignedCall.address !== previousAddress) CADAudio.playLocationUpdate();
           previousAddress = myAssignedCall.address;
-
-          if (myRadios.length !== previousRadioCount && previousRadioCount > 0) {
-            CADAudio.playRadioChangeAlert();
-          }
+          if (myRadios.length !== previousRadioCount && previousRadioCount > 0) CADAudio.playRadioChangeAlert();
           previousRadioCount = myRadios.length;
         }
 
-        const multiRadioBanner = myRadios.length ? '<div style="margin:8px 0;">' + myRadios.map(r => `<span class="radio-box">Tactical Radio: ${r.name}${r.desc ? ' — ' + r.desc : ''}</span>`).join(' ') + '</div>' : '';
+        const multiRadioBanner = myRadios.length ? '<div style="margin:8px 0;">' + myRadios.map(r => `<span class="radio-box">Tactical Radio: ${r.name}${r.desc?' — '+r.desc:''}</span>`).join(' ') + '</div>' : '';
         const emdSummaryText = extractEmdTriageSummary(myAssignedCall);
         let emdBannerHtml = '';
         if (myAssignedCall.emdCode || emdSummaryText) {
           const levelUpper = (myAssignedCall.emdLevel || '').toUpperCase();
-          emdBannerHtml = `<div class="emd-triage-box ${levelUpper ? 'level-' + levelUpper : ''}"><div style="font-size:11px; text-transform:uppercase; color:#3498db; font-weight:bold; margin-bottom:4px;">Medical Dispatch Triage Criteria</div><div>${emdSummaryText || 'Determinant Code: ' + myAssignedCall.emdCode}</div></div>`;
+          emdBannerHtml = `<div class="emd-triage-box ${levelUpper?'level-'+levelUpper:''}"><div style="font-size:11px; text-transform:uppercase; color:#3498db; font-weight:bold; margin-bottom:4px;">Medical Dispatch Triage Criteria</div><div>${emdSummaryText || 'Determinant Code: ' + myAssignedCall.emdCode}</div></div>`;
         }
-
         const paiData = resolvePreArrivalInstructions(myAssignedCall);
         const paiDlsBannerHtml = paiData ? `<div class="emd-pai-dls-box"><div style="font-size:11px; text-transform:uppercase; color:#2ecc71; font-weight:bold; margin-bottom:4px;">Dispatch Life Support / Pre-Arrival Instructions (${paiData.protocolName})</div><div>${paiData.pai}</div></div>` : '';
 
-        assignedCallContent.innerHTML = `<div class="call-box assigned"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><h2 style="color:#e74c3c; margin:0;">${myAssignedCall.type}${buildEmdBadgeHtml(myAssignedCall)}${myAssignedCall.alarmTitle ? ' <span class="alarm-badge">' + myAssignedCall.alarmTitle + '</span>' : ''}${myAssignedCall.boxArea ? ' <span class="box-badge">' + myAssignedCall.boxArea + '</span>' : ''}</h2><div><button class="btn-clear-self" onclick="selfClearFromCall('${currentAssignedCallId}')">Clear Self From Call</button><button style="background:#34495e;" onclick="openUnitLogModal('${currentAssignedCallId}')">Open Activity Log Window</button></div></div>${emdBannerHtml}${paiDlsBannerHtml}${multiRadioBanner}<p style="font-size:16px; margin-top:10px;"><strong>Location / Address:</strong> ${myAssignedCall.address}</p><p style="font-size:16px;"><strong>Assigned Units:</strong> ${formatAssignedShortIds(myAssignedCall.assignedUnits)}</p><p style="font-size:14px;"><strong>Coordinates:</strong> ${myAssignedCall.lat || 'N/A'}, ${myAssignedCall.lng || 'N/A'}</p></div>`;
+        assignedCallContent.innerHTML = `<div class="call-box assigned"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><h2 style="color:#e74c3c; margin:0;">${myAssignedCall.type}${buildEmdBadgeHtml(myAssignedCall)}${myAssignedCall.alarmTitle?' <span class="alarm-badge">'+myAssignedCall.alarmTitle+'</span>':''}${myAssignedCall.boxArea?' <span class="box-badge">'+myAssignedCall.boxArea+'</span>':''}</h2><div><button class="btn-clear-self" onclick="selfClearFromCall('${currentAssignedCallId}')">Clear Self From Call</button><button style="background:#34495e;" onclick="openUnitLogModal('${currentAssignedCallId}')">Open Activity Log Window</button></div></div>${emdBannerHtml}${paiDlsBannerHtml}${multiRadioBanner}<p style="font-size:16px; margin-top:10px;"><strong>Location / Address:</strong> ${myAssignedCall.address}</p><p style="font-size:16px;"><strong>Assigned Units:</strong> ${formatAssignedShortIds(myAssignedCall.assignedUnits)}</p><p style="font-size:14px;"><strong>Coordinates:</strong> ${myAssignedCall.lat||'N/A'}, ${myAssignedCall.lng||'N/A'}</p></div>`;
       } else {
         assignedCallContent.innerHTML = `<div class="call-box"><h3 style="margin:0 0 6px 0;">No Current Incident Assigned</h3><p style="margin:0; color:#aaa;">Unit is currently available or unassigned.</p></div>`;
         previousAssignedCallId = null; previousRadioCount = 0; previousAlarmIndex = 0; previousAddress = null;
@@ -1020,7 +809,7 @@
       if (!activeUnit) return;
       db.ref(`incidents/${incidentId}`).once('value', (s) => {
         const inc = s.val(); if (!inc) return;
-        const curr = Array.isArray(inc.assignedUnits) ? inc.assignedUnits : Object.values(inc.assignedUnits || {});
+        const curr = Array.isArray(inc.assignedUnits) ? [...inc.assignedUnits] : Object.values(inc.assignedUnits || {});
         if (!curr.includes(activeUnit)) curr.push(activeUnit);
         db.ref(`incidents/${incidentId}`).update({ assignedUnits: curr, status: 'DISPATCHED' });
         setStatus('DISPATCHED');
@@ -1046,7 +835,7 @@
       activeModalIncidentId = incidentId; document.getElementById('unitLogModal').style.display = 'flex';
       db.ref(`incidents/${incidentId}`).on('value', (s) => {
         const inc = s.val(); if (!inc) { closeUnitLogModal(); return; }
-        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${inc.emdCode ? ' [EMD: ' + inc.emdCode + ']' : ''}${inc.alarmTitle ? ' [' + inc.alarmTitle + ']' : ''}`;
+        document.getElementById('unitModalCallTitle').innerText = `${inc.type}${inc.emdCode?' [EMD: '+inc.emdCode+']':''}${inc.alarmTitle?' ['+inc.alarmTitle+']':''}`;
         document.getElementById('unitModalCallSub').innerText = `Location: ${inc.address}`;
         const feed = document.getElementById('unitModalLogFeed'); feed.innerHTML = '';
         Object.values(inc.logs || {}).reverse().forEach(e => { feed.innerHTML += `<div class="log-entry"><span class="timestamp">[${new Date(e.timestamp).toLocaleTimeString()}]</span> <strong>${e.author}:</strong> ${e.text}</div>`; });
@@ -1056,8 +845,7 @@
     function postUnitModalLog() {
       const text = document.getElementById('unitModalLogInput').value; if (!text || !activeModalIncidentId) return;
       db.ref(`incidents/${activeModalIncidentId}/logs`).push({ author: shortUnitId || activeUnit, text, timestamp: Date.now() });
-      CADAudio.playLogEntry();
-      document.getElementById('unitModalLogInput').value = '';
+      CADAudio.playLogEntry(); document.getElementById('unitModalLogInput').value = '';
     }
   </script>
 </body>
